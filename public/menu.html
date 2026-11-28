@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Our Menu | XING XING 星星</title>
+
+    <link rel="stylesheet" href="css/global.css">
+</head>
+
+<body>
+
+    <main class="container section-padding">
+
+        <a href="/" class="text-link">
+            &larr; Back to Home
+        </a>
+
+        <h2>星星 — Our Menu</h2>
+
+        <p id="table-info"></p>
+
+        <p>Our digital menu is coming soon.</p>
+
+    </main>
+
+    <script>
+
+        const session = JSON.parse(
+            localStorage.getItem("xingDiningSession")
+            || "null"
+        );
+
+        const tableInfo =
+            document.getElementById("table-info");
+
+        if (session) {
+
+            tableInfo.textContent =
+                `Table ${session.tableNumber}
+                 · ${session.guestCount} guests`;
+
+        } else {
+
+            tableInfo.textContent =
+                "Browse the menu or select a table to order.";
+
+        }
+
+    </script>
+
+</body>
+</html>
