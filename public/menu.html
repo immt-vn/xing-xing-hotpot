@@ -10,49 +10,378 @@
 
     <title>Our Menu | XING XING 星星</title>
 
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@400;500;600&family=Noto+Serif+SC:wght@400;600&display=swap"
+          rel="stylesheet">
+
     <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/menu.css">
+
+    <!-- JavaScript files: order matters -->
+    <script src="js/menu-data.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/menu.js" defer></script>
 </head>
 
 <body>
 
-    <main class="container section-padding">
+    <!-- HEADER -->
+    <header class="menu-header">
 
-        <a href="/" class="text-link">
-            &larr; Back to Home
+        <a href="/" class="brand">
+            <span class="brand-chinese">星星</span>
+
+            <div>
+                <strong>XING XING</strong>
+                <small>CHINESE HOTPOT HOUSE</small>
+            </div>
         </a>
 
-        <h2>星星 — Our Menu</h2>
+        <div class="table-information">
+            <span id="table-info">Browsing Menu</span>
 
-        <p id="table-info"></p>
+            <button id="change-table">
+                Select Table
+            </button>
+        </div>
 
-        <p>Our digital menu is coming soon.</p>
+        <button id="header-cart" class="btn btn-outline">
+            Your Table
+            (<span id="header-cart-count">0</span>)
+        </button>
+
+    </header>
+
+
+    <!-- MAIN MENU -->
+    <main class="menu-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="menu-sidebar">
+
+            <span class="sidebar-heading">
+                MENU COLLECTION
+            </span>
+
+            <nav id="category-list" class="category-list">
+
+                <button class="category active"
+                        data-category="all">
+                    All Dishes
+                </button>
+
+                <button class="category"
+                        data-category="signature">
+                    Star Selections
+                </button>
+
+                <button class="category"
+                        data-category="broths">
+                    Soup Bases
+                </button>
+
+                <button class="category"
+                        data-category="meat">
+                    Premium Meats
+                </button>
+
+                <button class="category"
+                        data-category="seafood">
+                    Seafood
+                </button>
+
+                <button class="category"
+                        data-category="vegetables">
+                    Vegetables
+                </button>
+
+                <button class="category"
+                        data-category="noodles">
+                    Noodles &amp; Tofu
+                </button>
+
+                <button class="category"
+                        data-category="drinks">
+                    Beverages
+                </button>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <span>✧ 星星 ✧</span>
+                <p>Gather beneath the stars.</p>
+            </div>
+
+        </aside>
+
+
+        <!-- FOOD CONTENT -->
+        <section class="menu-content">
+
+            <div class="menu-intro">
+
+                <span class="eyebrow">
+                    ✧ THE XING XING COLLECTION
+                </span>
+
+                <h1>Discover Our Menu.</h1>
+
+                <span class="chinese-heading">
+                    精选菜单
+                </span>
+
+                <p>
+                    Carefully selected ingredients.
+                    Authentic flavors. Crafted to share.
+                </p>
+
+            </div>
+
+
+            <!-- SEARCH AND FILTERS -->
+            <div class="menu-tools">
+
+                <input type="search"
+                       id="search-input"
+                       placeholder="Search for a dish..."
+                       aria-label="Search menu">
+
+                <select id="sort-select"
+                        aria-label="Sort menu">
+
+                    <option value="default">
+                        Recommended
+                    </option>
+
+                    <option value="price-low">
+                        Price: Low to High
+                    </option>
+
+                    <option value="price-high">
+                        Price: High to Low
+                    </option>
+
+                    <option value="name">
+                        Name: A–Z
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="dietary-filters">
+
+                <label>
+                    <input type="checkbox"
+                           id="vegetarian-filter">
+                    Vegetarian
+                </label>
+
+                <label>
+                    <input type="checkbox"
+                           id="spicy-filter">
+                    Spicy
+                </label>
+
+            </div>
+
+
+            <!-- CATEGORY TITLE -->
+            <div class="menu-section-heading">
+
+                <h2 id="category-title">
+                    All Dishes
+                </h2>
+
+                <span id="result-count"></span>
+
+            </div>
+
+
+            <!-- JAVASCRIPT INSERTS FOOD CARDS HERE -->
+            <div id="food-grid" class="food-grid">
+            </div>
+
+
+            <!-- EMPTY SEARCH RESULTS -->
+            <div id="empty-results" hidden>
+
+                <h2>No dishes found.</h2>
+
+                <p>
+                    Try another search or filter.
+                </p>
+
+                <button id="clear-filters"
+                        class="btn btn-primary">
+                    Clear Filters
+                </button>
+
+            </div>
+
+        </section>
 
     </main>
 
-    <script>
 
-        const session = JSON.parse(
-            localStorage.getItem("xingDiningSession")
-            || "null"
-        );
+    <!-- BOTTOM CART BAR -->
+    <div class="cart-bar">
 
-        const tableInfo =
-            document.getElementById("table-info");
+        <div>
+            <span id="cart-count">
+                0 items selected
+            </span>
 
-        if (session) {
+            <strong id="cart-total">
+                0 ₫
+            </strong>
+        </div>
 
-            tableInfo.textContent =
-                `Table ${session.tableNumber}
-                 · ${session.guestCount} guests`;
+        <button id="open-cart" class="btn btn-gold">
+            View Your Table →
+        </button>
 
-        } else {
+    </div>
 
-            tableInfo.textContent =
-                "Browse the menu or select a table to order.";
 
-        }
+    <!-- CART DRAWER OVERLAY -->
+    <div id="cart-overlay" class="cart-overlay" hidden>
+    </div>
 
-    </script>
+
+    <!-- CART DRAWER -->
+    <aside id="cart-drawer"
+           class="cart-drawer"
+           aria-label="Shopping cart"
+           aria-hidden="true"
+           inert>
+
+        <div class="cart-header">
+
+            <div>
+                <span class="eyebrow">
+                    YOUR DINING SELECTION
+                </span>
+
+                <h2>Your Table.</h2>
+            </div>
+
+            <button id="close-cart"
+                    class="icon-button"
+                    aria-label="Close cart">
+                &times;
+            </button>
+
+        </div>
+
+        <div id="cart-items" class="cart-items">
+        </div>
+
+        <div class="cart-summary">
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <strong id="cart-subtotal">
+                    0 ₫
+                </strong>
+            </div>
+
+            <p class="cart-note">
+                You may order additional dishes
+                throughout your dining session.
+            </p>
+
+            <button id="submit-order"
+                    class="btn btn-primary">
+                Confirm Selection
+            </button>
+
+            <button id="clear-cart"
+                    class="clear-cart">
+                Clear Selection
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- FOOD DETAILS DIALOG -->
+    <dialog id="food-dialog" class="food-dialog">
+
+        <button id="close-food-dialog"
+                class="icon-button dialog-close"
+                aria-label="Close food details">
+            &times;
+        </button>
+
+        <div id="food-detail"></div>
+
+    </dialog>
+
+
+    <!-- TABLE SELECTION DIALOG -->
+    <dialog id="menu-table-dialog"
+            class="table-dialog">
+
+        <form id="menu-table-form">
+
+            <button type="button"
+                    id="close-table-dialog"
+                    class="icon-button dialog-close"
+                    aria-label="Close table selection">
+                &times;
+            </button>
+
+            <span class="eyebrow">
+                YOUR DINING EXPERIENCE
+            </span>
+
+            <h2>Welcome to Xing Xing.</h2>
+
+            <label for="menu-table-number">
+                Table Number
+            </label>
+
+            <select id="menu-table-number" required>
+                <option value="">Select a table</option>
+                <option value="1">Table 01</option>
+                <option value="2">Table 02</option>
+                <option value="3">Table 03</option>
+                <option value="4">Table 04</option>
+                <option value="5">Table 05</option>
+                <option value="6">Table 06</option>
+                <option value="7">Table 07</option>
+                <option value="8">Table 08</option>
+            </select>
+
+            <label for="menu-guest-count">
+                Number of Guests
+            </label>
+
+            <input type="number"
+                   id="menu-guest-count"
+                   min="1"
+                   max="8"
+                   value="2"
+                   required>
+
+            <button class="btn btn-primary"
+                    type="submit">
+                Confirm Table
+            </button>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- NOTIFICATION -->
+    <div id="toast"
+         class="toast"
+         role="status"
+         hidden>
+    </div>
 
 </body>
+
 </html>
