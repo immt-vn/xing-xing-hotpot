@@ -14,7 +14,7 @@
     gap: 24px;
 
     padding: 16px 5%;
-    min-height: 88px;
+    min-height: 82px;
 
     background: var(--ink);
     color: var(--ivory);
@@ -53,12 +53,28 @@
 }
 
 .navigation a {
-    font-size: 18px;
+    font-size: 15px;
+    position: relative;
     transition: color 0.3s;
 }
 
 .navigation a:hover {
     color: var(--gold);
+}
+
+.navigation a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 100%;
+    bottom: -8px;
+    height: 1px;
+    background: var(--gold);
+    transition: right .25s ease;
+}
+
+.navigation a:hover::after {
+    right: 0;
 }
 
 .mobile-toggle {
@@ -77,7 +93,7 @@
 .hero {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    min-height: 680px;
+    min-height: 640px;
 
     background: var(--ink);
     color: var(--ivory);
@@ -89,8 +105,8 @@
     justify-content: center;
     align-items: flex-start;
 
-    gap: 24px;
-    padding: 64px 10%;
+    gap: 22px;
+    padding: 58px clamp(32px, 8vw, 112px);
 }
 
 .hero .eyebrow {
@@ -99,7 +115,7 @@
 }
 
 .hero h1 {
-    font-size: clamp(48px, 6vw, 94px);
+    font-size: clamp(48px, 5.8vw, 86px);
     font-weight: 500;
     letter-spacing: -2px;
 }
@@ -118,7 +134,7 @@
 
 .hero p {
     color: #D5C7B8;
-    max-width: 420px;
+    max-width: 460px;
     font-size: 18px;
 }
 
@@ -126,6 +142,17 @@
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+}
+
+.btn-ghost {
+    background: rgb(255 255 255 / 7%);
+    border-color: rgb(245 240 230 / 45%);
+    color: var(--ivory);
+}
+
+.btn-ghost:hover {
+    border-color: var(--gold);
+    color: var(--gold);
 }
 
 .hero-index {
@@ -144,6 +171,43 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+.hero-float-card {
+    position: absolute;
+    right: 28px;
+    bottom: 28px;
+    width: min(275px, calc(100% - 56px));
+    padding: 20px 22px;
+    background: rgb(23 25 31 / 86%);
+    color: var(--ivory);
+    border: 1px solid rgb(212 180 124 / 55%);
+    backdrop-filter: blur(10px);
+}
+
+.hero-float-card span {
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.hero-float-card strong {
+    display: block;
+    margin: 7px 0 12px;
+    font-family: var(--font-heading);
+    font-size: 24px;
+    line-height: 1.15;
+}
+
+.hero-float-card button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gold);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }
 
 
@@ -172,9 +236,20 @@
    OUR STORY
 ========================= */
 
+.story {
+    background: var(--ivory);
+}
+
 .story img {
     aspect-ratio: 4 / 5;
     object-fit: cover;
+    border-radius: 18px;
+    transition: transform 0.6s ease, filter 0.3s ease;
+}
+
+.story img:hover {
+    transform: scale(1.03);
+    filter: brightness(1.06);
 }
 
 .story-content p {
@@ -188,7 +263,7 @@
 ========================= */
 
 .collection {
-    background: #EEE7DA;
+    background: var(--ivory);
 }
 
 .collection-grid {
@@ -200,6 +275,7 @@
 .food-image {
     overflow: hidden;
     margin-bottom: 24px;
+    border-radius: 18px;
 }
 
 .food-image img {
@@ -210,6 +286,32 @@
 
 .food-card:hover img {
     transform: scale(1.06);
+}
+
+.food-card a {
+    display: block;
+    position: relative;
+}
+
+.food-card .card-arrow {
+    display: inline-grid;
+    place-items: center;
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--white);
+    font-size: 18px;
+    letter-spacing: 0;
+    transition: transform .25s ease, background .25s ease;
+}
+
+.food-card a:hover .card-arrow {
+    transform: translateX(4px);
+    background: var(--primary-dark);
 }
 
 .food-card span {
@@ -238,8 +340,9 @@
 .experience {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    background: var(--primary);
-    color: var(--ivory);
+    overflow: hidden;
+    background: var(--ivory);
+    color: var(--ink);
 }
 
 .experience-content {
@@ -251,7 +354,7 @@
 }
 
 .experience .eyebrow {
-    color: var(--gold);
+    color: var(--primary);
 }
 
 .experience p {
@@ -263,16 +366,147 @@
     min-height: 480px;
     max-height: 650px;
     object-fit: cover;
+    border-radius: 18px;
+    transition: transform 0.6s ease, filter 0.3s ease;
 }
 
+.experience img:hover {
+    transform: scale(1.03);
+    filter: brightness(1.06);
+}
+
+.how-to-animation {
+    height: clamp(500px, 70vh, 720px);
+    background: #17191f;
+}
+
+.how-to-animation iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+/* =========================
+   SAUCE BAR
+========================= */
+
+.sauce-bar {
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 82% 18%, rgb(120 31 38 / 34%), transparent 42%),
+        linear-gradient(135deg, #211415, #321717 55%, #1b1314);
+    color: var(--ivory);
+}
+
+.sauce-bar-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+    align-items: center;
+    gap: clamp(36px, 6vw, 80px);
+}
+
+.sauce-bar .eyebrow {
+    color: var(--gold);
+}
+
+.sauce-bar-content h2 {
+    color: var(--ivory);
+    font-size: clamp(44px, 5vw, 66px);
+}
+
+.sauce-bar-intro {
+    max-width: 600px;
+    margin-block: 20px 28px;
+    color: #e6d9cd;
+    font-size: 17px;
+}
+
+.sauce-recipes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.sauce-recipe {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid rgb(212 180 124 / 32%);
+    border-radius: 4px;
+    background: rgb(255 255 255 / 4%);
+}
+
+.sauce-recipe span {
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 1.2px;
+}
+
+.sauce-recipe h3 {
+    margin-block: 8px 6px;
+    color: var(--ivory);
+    font-size: 25px;
+}
+
+.sauce-recipe p {
+    color: #d7c8bb;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.sauce-bar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    color: var(--gold);
+    border-bottom: 1px solid rgb(212 180 124 / 55%);
+    padding-bottom: 5px;
+}
+
+.sauce-bar-link span {
+    transition: transform .2s ease;
+}
+
+.sauce-bar-link:hover span {
+    transform: translateX(4px);
+}
+
+.sauce-bar-art {
+    justify-self: end;
+    width: min(100%, 480px);
+    margin: 0;
+    padding: 12px;
+    border: 1px solid rgb(212 180 124 / 55%);
+    border-radius: 6px;
+    background: #4a1714;
+    box-shadow: 0 24px 64px rgb(0 0 0 / 30%);
+}
+
+.sauce-bar-art img {
+    width: 100%;
+    height: auto;
+    border-radius: 2px;
+}
+
+.sauce-bar-art figcaption {
+    padding: 12px 4px 2px;
+    color: #e6d9cd;
+    font-size: 12px;
+    letter-spacing: .4px;
+    text-align: center;
+}
 
 /* =========================
    ORDER CTA & FOOTER
 ========================= */
 
 .dining {
+    position: relative;
+    overflow: hidden;
     text-align: center;
     padding-inline: 5%;
+    background:
+        radial-gradient(circle at center, rgb(212 180 124 / 15%), transparent 42%);
 }
 
 .dining p {
@@ -361,7 +595,7 @@
    RESPONSIVE DESIGN
 ========================= */
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
 
     .mobile-toggle {
         display: block;
@@ -383,8 +617,21 @@
         display: flex;
     }
 
+}
+
+@media (max-width: 900px) {
+
     .hero {
         min-height: auto;
+    }
+
+    .sauce-bar-layout {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .sauce-bar-art {
+        justify-self: center;
     }
 
 }
@@ -401,15 +648,23 @@
     }
 
     .hero-content {
-        padding: 48px 6%;
+        min-height: 520px;
+        padding: 42px 6%;
+        gap: 18px;
     }
 
     .hero h1 {
-        font-size: 54px;
+        font-size: clamp(46px, 15vw, 58px);
     }
 
     .hero-image {
         min-height: 420px;
+    }
+
+    .hero-float-card {
+        right: 16px;
+        bottom: 16px;
+        width: calc(100% - 32px);
     }
 
     .highlights {
@@ -435,6 +690,23 @@
         max-height: 450px;
     }
 
+    .sauce-bar-content h2 {
+        font-size: 44px;
+    }
+
+    .sauce-recipes {
+        gap: 10px;
+    }
+
+    .sauce-recipe {
+        padding: 14px;
+    }
+
+    .sauce-recipe h3 {
+        font-size: 21px;
+    }
+
+
     .hero-actions {
         width: 100%;
     }
@@ -443,4 +715,55 @@
         width: 100%;
     }
 
+    .how-to-animation {
+        height: 560px;
+    }
+
+}
+
+
+
+.how-to-embed {
+    position: relative;
+    height: 920vh;
+    background: #1a0d0b;
+}
+
+.how-to-frame {
+    position: sticky;
+    top: 10vh;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 1440px;
+    height: 80vh;
+    overflow: hidden;
+    border: 1px solid rgba(212, 180, 124, 0.75);
+    border-radius: 18px;
+    background: #1a0d0b;
+    box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.38),
+        inset 0 0 0 8px rgba(212, 180, 124, 0.08);
+}
+
+.how-to-embed iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+@media (max-width: 640px) {
+    .how-to-embed {
+        height: 800vh;
+    }
+
+    .how-to-frame {
+        top: 8vh;
+        width: calc(100% - 24px);
+        height: 84vh;
+        border-radius: 12px;
+        box-shadow:
+            0 16px 36px rgba(0, 0, 0, 0.32),
+            inset 0 0 0 5px rgba(212, 180, 124, 0.08);
+    }
 }

@@ -134,6 +134,8 @@
                     Authentic flavors. Crafted to share.
                 </p>
 
+                <h10>Please tell our staff about any dietary restrictions and allergies.</h10>
+                
             </div>
 
 
@@ -145,31 +147,9 @@
                        placeholder="Search for a dish..."
                        aria-label="Search menu">
 
-                <select id="sort-select"
-                        aria-label="Sort menu">
-
-                    <option value="default">
-                        Recommended
-                    </option>
-
-                    <option value="price-low">
-                        Price: Low to High
-                    </option>
-
-                    <option value="price-high">
-                        Price: High to Low
-                    </option>
-
-                    <option value="name">
-                        Name: A–Z
-                    </option>
-
-                </select>
-
             </div>
 
             <div class="dietary-filters">
-
                 <label>
                     <input type="checkbox"
                            id="vegetarian-filter">
@@ -181,7 +161,6 @@
                            id="spicy-filter">
                     Spicy
                 </label>
-
             </div>
 
 
@@ -353,17 +332,6 @@
                 <option value="7">Table 07</option>
                 <option value="8">Table 08</option>
             </select>
-
-            <label for="menu-guest-count">
-                Number of Guests
-            </label>
-
-            <input type="number"
-                   id="menu-guest-count"
-                   min="1"
-                   max="8"
-                   value="2"
-                   required>
 
             <button class="btn btn-primary"
                     type="submit">

@@ -153,8 +153,9 @@ h3 {
 
 .btn-outline {
     background: transparent;
-    border-color: var(--gold);
-    color: var(--gold);
+    border-color: var(--ivory);
+    color: var(--ivory);
+    background: var(--primary);
 }
 
 .btn-outline:hover {

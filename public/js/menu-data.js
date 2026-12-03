@@ -2,36 +2,50 @@
 const menuItems = [
     {
         id: 1,
+        name: "Duo Pot",
+        chineseName: "鸳鸯锅",
+        category: "broths",
+        price: 159000,
+        image: "duo.webp",
+        description: "A divided hot pot with two soup bases of your choice.",
+        portion: "2 soup bases",
+        spicy: false,
+        vegetarian: false,
+        signature: true,
+        requiresSoupSelection: true
+    },
+    {
+        id: 2,
         name: "Sichuan Mala Broth",
         chineseName: "四川麻辣锅",
         category: "broths",
-        price: 149000,
+        price: 99000,
         image: "mala.webp",
         description: "A bold broth infused with Sichuan peppercorns, dried chili and aromatic spices.",
         portion: "1 pot",
         spicy: true,
         vegetarian: false,
-        signature: true
+        signature: false
     },
     {
-        id: 2,
+        id: 3,
         name: "Mushroom Broth",
         chineseName: "菌菇锅底",
         category: "broths",
-        price: 129000,
+        price: 89000,
         image: "mushroom-broth.webp",
         description: "A delicate vegetable-based broth with fragrant wild mushrooms.",
         portion: "1 pot",
         spicy: false,
         vegetarian: true,
-        signature: true
+        signature: false
     },
     {
-        id: 3,
+        id: 4,
         name: "Tomato Broth",
         chineseName: "番茄锅底",
         category: "broths",
-        price: 119000,
+        price: 89000,
         image: "tomato.webp",
         description: "Naturally sweet and tangy tomato broth.",
         portion: "1 pot",
@@ -40,11 +54,11 @@ const menuItems = [
         signature: false
     },
     {
-        id: 4,
+        id: 5,
         name: "Chicken Broth",
         chineseName: "金汤鸡锅",
         category: "broths",
-        price: 139000,
+        price: 99000,
         image: "chicken-broth.webp",
         description: "A comforting chicken broth with a rich golden finish.",
         portion: "1 pot",
@@ -53,20 +67,21 @@ const menuItems = [
         signature: false
     },
     {
-        id: 5,
+        id: 6,
         name: "Premium Wagyu Beef",
         chineseName: "精选和牛",
         category: "meat",
-        price: 209000,
+        price: 199000,
         image: "wagyu.webp",
         description: "Delicately sliced beef with exceptional marbling.",
         portion: "200g",
+        cookTime: "10–20 sec per slice",
         spicy: false,
         vegetarian: false,
         signature: true
     },
     {
-        id: 6,
+        id: 7,
         name: "Sliced Beef Belly",
         chineseName: "肥牛卷",
         category: "meat",
@@ -74,12 +89,13 @@ const menuItems = [
         image: "beef.webp",
         description: "Tender beef slices with a balanced richness.",
         portion: "200g",
+        cookTime: "15–30 sec per slice",
         spicy: false,
         vegetarian: false,
         signature: false
     },
     {
-        id: 7,
+        id: 8,
         name: "Pork Belly",
         chineseName: "五花肉",
         category: "meat",
@@ -87,12 +103,13 @@ const menuItems = [
         image: "pork.webp",
         description: "Thinly sliced pork belly, ideal for hotpot.",
         portion: "200g",
+        cookTime: "2–3 mins; cook through",
         spicy: false,
         vegetarian: false,
         signature: false
     },
     {
-        id: 8,
+        id: 9,
         name: "Lamb Slices",
         chineseName: "羊肉片",
         category: "meat",
@@ -100,12 +117,13 @@ const menuItems = [
         image: "lamb.webp",
         description: "Thinly sliced lamb.",
         portion: "200g",
+        cookTime: "30–60 sec; cook through",
         spicy: false,
         vegetarian: false,
         signature: true
     },
     {
-        id: 9,
+        id: 10,
         name: "Beef Tripe",
         chineseName: "毛肚",
         category: "meat",
@@ -113,12 +131,13 @@ const menuItems = [
         image: "tripe.webp",
         description: "Honeycomb beef tripe.",
         portion: "250g",
+        cookTime: "3–5 mins; cook through",
         spicy: false,
         vegetarian: false,
         signature: false
     },
     {
-        id: 10,
+        id: 11,
         name: "Beef Tendon",
         chineseName: "牛蹄筋",
         category: "meat",
@@ -126,12 +145,13 @@ const menuItems = [
         image: "tendon.webp",
         description: "Beef tendon is pre-braised until gelatinous, then sliced for the pot.",
         portion: "250g",
+        cookTime: "1–2 mins to heat through",
         spicy: false,
         vegetarian: false,
         signature: false
     },
     {
-        id: 11,
+        id: 12,
         name: "Beef Meatballs",
         chineseName: "牛肉丸",
         category: "meat",
@@ -139,12 +159,13 @@ const menuItems = [
         image: "meatballs.webp",
         description: "Hand-beaten beef meatballs .",
         portion: "250g",
+        cookTime: "4–6 mins; cook through",
         spicy: false,
         vegetarian: false,
         signature: false
     },
     {
-        id: 12,
+        id: 13,
         name: "Chicken Slices",
         chineseName: "鸡片",
         category: "meat",
@@ -152,12 +173,13 @@ const menuItems = [
         image: "chicken.webp",
         description: "Thinly sliced chicken breast.",
         portion: "250g",
+        cookTime: "3–5 mins",
         spicy: false,
         vegetarian: false,
         signature: false
     },
     {
-        id: 13,
+        id: 14,
         name: "Fresh Shrimps",
         chineseName: "鲜虾",
         category: "seafood",
@@ -165,12 +187,13 @@ const menuItems = [
         image: "shrimp.webp",
         description: "Succulent shrimps with a naturally sweet flavor.",
         portion: "200g",
+        cookTime: "2 mins",
         spicy: false,
         vegetarian: false,
         signature: true
     },
     {
-        id: 14,
+        id: 15,
         name: "Shrimp Paste Balls",
         chineseName: "虾滑",
         category: "seafood",
@@ -178,12 +201,13 @@ const menuItems = [
         image: "shrimpballs.webp",
         description: "A smooth, spreadable paste made from fresh minced shrimp.",
         portion: "200g",
+        cookTime: "3–5 mins; cook through",
         spicy: false,
         vegetarian: false,
         signature: false
     },
     {
-        id: 15,
+        id: 16,
         name: "Fish Paste Balls",
         chineseName: "鱼丸",
         category: "seafood",
@@ -191,12 +215,13 @@ const menuItems = [
         image: "fishballs.webp",
         description: "hand-beaten fish balls with herbs mixed in.",
         portion: "200g",
+        cookTime: "3–5 mins; cook through",
         spicy: false,
         vegetarian: false,
         signature: false
     },
     {
-        id: 16,
+        id: 17,
         name: "Fresh Squid",
         chineseName: "鱿鱼",
         category: "seafood",
@@ -204,12 +229,13 @@ const menuItems = [
         image: "squid.webp",
         description: "Fresh squid with a delicate, tender texture.",
         portion: "200g",
+        cookTime: "2 mins",
         spicy: false,
         vegetarian: false,
         signature: false
     },
     {
-        id: 17,
+        id: 18,
         name: "Mushroom Platter",
         chineseName: "菌菇拼盘",
         category: "vegetables",
@@ -217,12 +243,13 @@ const menuItems = [
         image: "mushrooms.webp",
         description: "An assortment of enoki, shiitake, shimeji and oyster mushrooms.",
         portion: "450g",
+        cookTime: "2–4 mins",
         spicy: false,
         vegetarian: true,
         signature: true
     },
     {
-        id: 18,
+        id: 19,
         name: "Napa Cabbage",
         chineseName: "白菜",
         category: "vegetables",
@@ -230,12 +257,13 @@ const menuItems = [
         image: "napa.webp",
         description: "Mild, slightly sweet, and perfect for absorbing rich, spicy, or savory broths.",
         portion: "200g",
+        cookTime: "1–2 mins",
         spicy: false,
         vegetarian: true,
         signature: false
     },
     {
-        id: 19,
+        id: 20,
         name: "Lotus Root",
         chineseName: "莲藕",
         category: "vegetables",
@@ -243,12 +271,13 @@ const menuItems = [
         image: "lotus.webp",
         description: " Thin slices cook faster and stay crunchy.",
         portion: "200g",
+        cookTime: "3–5 mins, until tender",
         spicy: false,
         vegetarian: true,
         signature: false
     },
     {
-        id: 20,
+        id: 21,
         name: "Corn on the Cob",
         chineseName: "玉米 ",
         category: "vegetables",
@@ -256,12 +285,13 @@ const menuItems = [
         image: "corn.webp",
         description: "Corn simmers slowly, sweetening the broth as it cooks while becoming tender and infused with surrounding flavors..",
         portion: "200g",
+        cookTime: "6–8 mins, until tender",
         spicy: false,
         vegetarian: true,
         signature: false
     },
     {
-        id: 21,
+        id: 22,
         name: "Silken Tofu",
         chineseName: "嫩豆腐",
         category: "noodles",
@@ -269,12 +299,13 @@ const menuItems = [
         image: "tofu.webp",
         description: "Soft tofu that absorbs the richness of your broth.",
         portion: "200g",
+        cookTime: "2 mins to heat through",
         spicy: false,
         vegetarian: true,
         signature: false
     },
     {
-        id: 22,
+        id: 23,
         name: "Tofu Skin Rolls",
         chineseName: "豆腐皮",
         category: "noodles",
@@ -282,12 +313,13 @@ const menuItems = [
         image: "skin.webp",
         description: "Dried and rolled, it has a delicate, slightly chewy texture and a mild, sweet soy flavor.",
         portion: "200g",
+        cookTime: "2–3 mins, until tender",
         spicy: false,
         vegetarian: true,
         signature: false
     },
     {
-        id: 23,
+        id: 24,
         name: "Hand-pulled Noodles",
         chineseName: "手工拉面",
         category: "noodles",
@@ -295,12 +327,13 @@ const menuItems = [
         image: "noodles.webp",
         description: "Traditional wheat noodles with a satisfying texture.",
         portion: "150g",
+        cookTime: "2 mins, until tender",
         spicy: false,
         vegetarian: true,
         signature: true
     },
     {
-        id: 24,
+        id: 25,
         name: "Sweet Potato Noodles",
         chineseName: "红薯粉",
         category: "noodles",
@@ -308,12 +341,13 @@ const menuItems = [
         image: "potato_noodles.webp",
         description: "Thick, dark brown noodles made from sweet potato starch — chewy, translucent when cooked.",
         portion: "150g",
+        cookTime: "4 mins, until tender",
         spicy: false,
         vegetarian: true,
         signature: false
     },
     {
-        id: 25,
+        id: 26,
         name: "Glass Noodles",
         chineseName: "粉丝",
         category: "noodles",
@@ -321,12 +355,13 @@ const menuItems = [
         image: "glass.webp",
         description: "Made from mung bean starch, glass noodles are transparent when dry and turn a beautiful translucent when cooked.",
         portion: "150g",
+        cookTime: "4 mins, until tender",
         spicy: false,
         vegetarian: true,
         signature: false
     },
     {
-        id: 26,
+        id: 27,
         name: "Soft Drinks",
         chineseName: "软饮料",
         category: "drinks",
@@ -339,7 +374,7 @@ const menuItems = [
         signature: false
     },
     {
-        id: 27,
+        id: 28,
         name: "Sour Plum Juice",
         chineseName: "酸梅汤",
         category: "drinks",
@@ -352,7 +387,7 @@ const menuItems = [
         signature: false
     },
     {
-        id: 28,
+        id: 29,
         name: "Lemon Tea",
         chineseName: "檸檬茶",
         category: "drinks",
@@ -365,13 +400,13 @@ const menuItems = [
         signature: false
     },
     {
-        id: 29,
+        id: 30,
         name: "Milk Tea",
         chineseName: "奶茶",
         category: "drinks",
         price: 59000,
         image: "milk.webp",
-        description: "a cold drink made with tea and sweetened milk with tapioca balls",
+        description: "A cold drink made with tea and sweetened milk with tapioca balls",
         portion: "350ml",
         spicy: false,
         vegetarian: false,

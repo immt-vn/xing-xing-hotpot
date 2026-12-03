@@ -4,6 +4,8 @@
 // ==========================
 
 const CART_KEY = "xingCart";
+const CART_VERSION_KEY = "xingCartVersion";
+const CART_VERSION = 2;
 const SESSION_KEY = "xingDiningSession";
 
 function readStorage(key, fallback) {
@@ -22,10 +24,7 @@ function getDiningSession() {
         !session ||
         !Number.isInteger(session.tableNumber) ||
         session.tableNumber < 1 ||
-        session.tableNumber > 8 ||
-        !Number.isInteger(session.guestCount) ||
-        session.guestCount < 1 ||
-        session.guestCount > 8
+        session.tableNumber > 8
     ) {
         return null;
     }
@@ -68,17 +67,68 @@ function attachImageFallback(container) {
 // 2. LOAD EXISTING CART
 // ==========================
 
-const savedCart = readStorage(CART_KEY, []);
+const savedCartVersion =
+    readStorage(CART_VERSION_KEY, 1);
+const storedCart = readStorage(CART_KEY, []);
+const savedCart = savedCartVersion === 1 &&
+    Array.isArray(storedCart)
+        ? storedCart.map(item => {
+            if (!item || !Number.isInteger(item.id)) {
+                return item;
+            }
+
+            return {
+                ...item,
+                id: item.id === 30 ? 1 : item.id + 1,
+                ...(Array.isArray(item.soups)
+                    ? {
+                        soups: item.soups.map(soupId =>
+                            Number.isInteger(soupId)
+                                ? soupId + 1
+                                : soupId
+                        )
+                    }
+                    : {})
+            };
+        })
+        : storedCart;
 
 let cart = Array.isArray(savedCart)
-    ? savedCart.filter(item =>
-        item &&
-        menuItems.some(food => food.id === item.id) &&
-        Number.isInteger(item.quantity) &&
-        item.quantity > 0 &&
-        item.quantity <= 99
-    )
+    ? savedCart.filter(item => {
+        if (!item ||
+            !menuItems.some(food => food.id === item.id) ||
+            !Number.isInteger(item.quantity) ||
+            item.quantity < 1 ||
+            item.quantity > 99) {
+            return false;
+        }
+
+        const food = menuItems.find(food => food.id === item.id);
+
+        if (!food.requiresSoupSelection) {
+            return true;
+        }
+
+        return Array.isArray(item.soups) &&
+            item.soups.length === 2 &&
+            item.soups.every(soupId =>
+                menuItems.some(soup =>
+                    soup.id === soupId &&
+                    soup.category === "broths" &&
+                    !soup.requiresSoupSelection
+                )
+            ) &&
+            item.soups[0] !== item.soups[1];
+    })
     : [];
+
+if (savedCartVersion === 1) {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    localStorage.setItem(
+        CART_VERSION_KEY,
+        JSON.stringify(CART_VERSION)
+    );
+}
 
 
 function saveCart() {
@@ -93,17 +143,39 @@ function saveCart() {
 // 3. ADD FOOD TO CART
 // ==========================
 
-function addToCart(id, quantity = 1) {
+function addToCart(id, quantity = 1, options = {}) {
 
     const food = menuItems.find(item => item.id === id);
 
     if (!food ||
         !Number.isInteger(quantity) ||
         quantity < 1) {
-        return;
+        return false;
     }
 
-    const existingItem = cart.find(item => item.id === id);
+    const soups = food.requiresSoupSelection
+        ? options.soups
+        : undefined;
+
+    if (food.requiresSoupSelection &&
+        (!Array.isArray(soups) ||
+            soups.length !== 2 ||
+            soups[0] === soups[1] ||
+            !soups.every(soupId =>
+                menuItems.some(soup =>
+                    soup.id === soupId &&
+                    soup.category === "broths" &&
+                    !soup.requiresSoupSelection
+                )
+            ))) {
+        return false;
+    }
+
+    const existingItem = cart.find(item =>
+        item.id === id &&
+        JSON.stringify(item.soups || []) ===
+            JSON.stringify(soups || [])
+    );
 
     if (existingItem) {
         existingItem.quantity = Math.min(
@@ -113,7 +185,8 @@ function addToCart(id, quantity = 1) {
     } else {
         cart.push({
             id: id,
-            quantity: Math.min(quantity, 99)
+            quantity: Math.min(quantity, 99),
+            ...(soups ? { soups } : {})
         });
     }
 
@@ -121,6 +194,7 @@ function addToCart(id, quantity = 1) {
     renderCart();
 
     showToast(`${food.name} added to your table.`);
+    return true;
 }
 
 
@@ -128,16 +202,16 @@ function addToCart(id, quantity = 1) {
 // 4. UPDATE FOOD QUANTITY
 // ==========================
 
-function updateQuantity(id, change) {
+function updateQuantity(index, change) {
 
-    const item = cart.find(item => item.id === id);
+    const item = cart[index];
 
     if (!item) return;
 
     item.quantity = Math.min(99, item.quantity + change);
 
     if (item.quantity <= 0) {
-        cart = cart.filter(item => item.id !== id);
+        cart.splice(index, 1);
     }
 
     saveCart();
@@ -149,9 +223,9 @@ function updateQuantity(id, change) {
 // 5. REMOVE FOOD
 // ==========================
 
-function removeFromCart(id) {
+function removeFromCart(index) {
 
-    cart = cart.filter(item => item.id !== id);
+    cart.splice(index, 1);
 
     saveCart();
     renderCart();
@@ -232,11 +306,16 @@ function renderCart() {
         return;
     }
 
-    container.innerHTML = cart.map(item => {
+    container.innerHTML = cart.map((item, index) => {
 
         const food = menuItems.find(
             food => food.id === item.id
         );
+        const selectedSoups = item.soups
+            ? item.soups.map(soupId =>
+                menuItems.find(soup => soup.id === soupId).name
+            )
+            : [];
 
         return `
             <article class="cart-item">
@@ -251,10 +330,18 @@ function renderCart() {
                         ${formatPrice(food.price * item.quantity)}
                     </p>
 
+                    ${selectedSoups.length ? `
+                        <p class="cart-item-soups">
+                            Soups: ${selectedSoups
+                                .map(escapeHTML)
+                                .join(" + ")}
+                        </p>
+                    ` : ""}
+
                     <div class="quantity-controls">
 
                         <button data-action="decrease"
-                                data-id="${item.id}"
+                                data-line-index="${index}"
                                 aria-label="Decrease quantity">
                             −
                         </button>
@@ -262,7 +349,7 @@ function renderCart() {
                         <span>${item.quantity}</span>
 
                         <button data-action="increase"
-                                data-id="${item.id}"
+                                data-line-index="${index}"
                                 aria-label="Increase quantity"
                                 ${item.quantity >= 99 ? "disabled" : ""}>
                             +
@@ -272,7 +359,7 @@ function renderCart() {
 
                     <button class="remove-button"
                             data-action="remove"
-                            data-id="${item.id}">
+                            data-line-index="${index}">
                         Remove
                     </button>
 
@@ -300,19 +387,19 @@ document.getElementById("cart-items")
 
         if (!button) return;
 
-        const id = Number(button.dataset.id);
+        const index = Number(button.dataset.lineIndex);
         const action = button.dataset.action;
 
         if (action === "increase") {
-            updateQuantity(id, 1);
+            updateQuantity(index, 1);
         }
 
         if (action === "decrease") {
-            updateQuantity(id, -1);
+            updateQuantity(index, -1);
         }
 
         if (action === "remove") {
-            removeFromCart(id);
+            removeFromCart(index);
         }
 
     });

@@ -8,9 +8,6 @@ const foodGrid = document.getElementById("food-grid");
 const searchInput =
     document.getElementById("search-input");
 
-const sortSelect =
-    document.getElementById("sort-select");
-
 const vegetarianFilter =
     document.getElementById("vegetarian-filter");
 
@@ -77,6 +74,13 @@ function createFoodCard(food) {
                 <p class="dish-description">
                     ${escapeHTML(food.description)}
                 </p>
+
+                ${food.cookTime ? `
+                    <p class="cook-time">
+                    <span class="cook-time-label">Cook time</span>
+                    <strong>${escapeHTML(food.cookTime)}</strong>
+                    </p>
+                ` : ""}
 
                 <div class="food-tags">
 
@@ -169,28 +173,9 @@ function getFilteredMenu() {
 
     });
 
-    // Sorting
-    switch (sortSelect.value) {
-
-        case "price-low":
-            filtered.sort((a, b) => a.price - b.price);
-            break;
-
-        case "price-high":
-            filtered.sort((a, b) => b.price - a.price);
-            break;
-
-        case "name":
-            filtered.sort((a, b) =>
-                a.name.localeCompare(b.name)
-            );
-            break;
-
-        default:
-            filtered.sort((a, b) =>
-                Number(b.signature) - Number(a.signature)
-            );
-    }
+    filtered.sort((a, b) =>
+        Number(b.signature) - Number(a.signature)
+    );
 
     return filtered;
 }
@@ -258,8 +243,6 @@ categoryButtons.forEach(button => {
 
 searchInput.addEventListener("input", renderMenu);
 
-sortSelect.addEventListener("change", renderMenu);
-
 vegetarianFilter.addEventListener("change", renderMenu);
 
 spicyFilter.addEventListener("change", renderMenu);
@@ -270,7 +253,6 @@ document.getElementById("clear-filters")
         activeCategory = "all";
 
         searchInput.value = "";
-        sortSelect.value = "default";
 
         vegetarianFilter.checked = false;
         spicyFilter.checked = false;
@@ -295,7 +277,13 @@ foodGrid.addEventListener("click", event => {
     const id = Number(button.dataset.id);
 
     if (button.dataset.action === "add") {
-        addToCart(id);
+        const food = menuItems.find(item => item.id === id);
+
+        if (food && food.requiresSoupSelection) {
+            openFoodDetails(id);
+        } else {
+            addToCart(id);
+        }
     }
 
     if (button.dataset.action === "details") {
@@ -341,6 +329,58 @@ function openFoodDetails(id) {
         </span>
 
         <p>${escapeHTML(food.description)}</p>
+
+        ${food.requiresSoupSelection ? `
+            <fieldset class="soup-selection">
+                <legend>Choose two soups for your pot</legend>
+
+                <label for="soup-choice-one">First soup</label>
+                <select id="soup-choice-one">
+                    <option value="">Select a soup</option>
+                    ${menuItems
+                        .filter(item =>
+                            item.category === "broths" &&
+                            !item.requiresSoupSelection
+                        )
+                        .map(soup => `
+                            <option value="${soup.id}">
+                                ${escapeHTML(soup.name)}
+                            </option>
+                        `)
+                        .join("")}
+                </select>
+
+                <label for="soup-choice-two">Second soup</label>
+                <select id="soup-choice-two">
+                    <option value="">Select a soup</option>
+                    ${menuItems
+                        .filter(item =>
+                            item.category === "broths" &&
+                            !item.requiresSoupSelection
+                        )
+                        .map(soup => `
+                            <option value="${soup.id}">
+                                ${escapeHTML(soup.name)}
+                            </option>
+                        `)
+                        .join("")}
+                </select>
+
+                <p id="soup-selection-error"
+                   class="soup-selection-error"
+                   role="alert"
+                   hidden>
+                    Please choose two different soups.
+                </p>
+            </fieldset>
+        ` : ""}
+
+        ${food.cookTime ? `
+            <p class="cook-time detail-cook-time">
+            <span class="cook-time-label">Cook time</span>
+            <strong>${escapeHTML(food.cookTime)}</strong>
+            </p>
+        ` : ""}
 
         <p class="food-price">
             ${formatPrice(food.price)}
@@ -408,7 +448,41 @@ function openFoodDetails(id) {
     document.getElementById("detail-add")
         .addEventListener("click", () => {
 
-            addToCart(id, quantity);
+            let options = {};
+
+            if (food.requiresSoupSelection) {
+                const soupOne =
+                    document.getElementById("soup-choice-one");
+                const soupTwo =
+                    document.getElementById("soup-choice-two");
+                const soupError =
+                    document.getElementById("soup-selection-error");
+                const selectedSoups = [
+                    Number(soupOne.value),
+                    Number(soupTwo.value)
+                ];
+
+                if (!soupOne.value ||
+                    !soupTwo.value ||
+                    selectedSoups[0] === selectedSoups[1]) {
+                    soupError.hidden = false;
+                    soupOne.setAttribute(
+                        "aria-invalid",
+                        String(!soupOne.value ||
+                            selectedSoups[0] === selectedSoups[1])
+                    );
+                    soupTwo.setAttribute(
+                        "aria-invalid",
+                        String(!soupTwo.value ||
+                            selectedSoups[0] === selectedSoups[1])
+                    );
+                    return;
+                }
+
+                options = { soups: selectedSoups };
+            }
+
+            addToCart(id, quantity, options);
 
             foodDialog.close();
         });
@@ -448,7 +522,7 @@ function renderTableInfo() {
         tableInfo.textContent =
             `Table ${
                 String(session.tableNumber).padStart(2, "0")
-            } · ${session.guestCount} guests`;
+            }`;
 
         changeTable.textContent = "Change Table";
 
@@ -470,9 +544,6 @@ document.getElementById("change-table")
 
             document.getElementById("menu-table-number")
                 .value = session.tableNumber;
-
-            document.getElementById("menu-guest-count")
-                .value = session.guestCount;
         }
 
         tableDialog.showModal();
@@ -495,10 +566,6 @@ document.getElementById("menu-table-form")
             document.getElementById("menu-table-number").value
         );
 
-        const guestCount = Number(
-            document.getElementById("menu-guest-count").value
-        );
-
         const previous = getDiningSession();
 
         if (previous &&
@@ -516,7 +583,6 @@ document.getElementById("menu-table-form")
 
         const session = {
             tableNumber,
-            guestCount,
             startedAt:
                 previous && previous.tableNumber === tableNumber
                     ? previous.startedAt
