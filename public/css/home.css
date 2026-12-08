@@ -767,3 +767,28 @@
             inset 0 0 0 5px rgba(212, 180, 124, 0.08);
     }
 }
+
+/* Staff Portal Navigation Link */
+
+a.staff-portal-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    border: 1px solid #b49a6a;
+    border-radius: 4px;
+    color: #dec39b;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+
+a.staff-portal-link:hover {
+    background-color: #b49a6a;
+    color: #501318;
+}
+
+a.staff-portal-link:focus-visible {
+    outline: 2px solid #b49a6a;
+    outline-offset: 4px;
+}
