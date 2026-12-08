@@ -101,7 +101,7 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/staff/auth", staffAuthRoutes);
 app.use("/api/staff", staffRoutes);
-app.use("/api/staff/requests", staffRequestRoutes);
+app.use("/api/requests", staffRequestRoutes);
 console.log("API routes registered successfully!");
 
 // Test endpoint
