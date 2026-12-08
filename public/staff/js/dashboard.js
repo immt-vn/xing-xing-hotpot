@@ -513,9 +513,32 @@ async function loadOverview() {
         "stat-requests"
     ).textContent =
         data.staffRequests ?? "—";
-    updateRequestCount(
-        Number(data.staffRequests || 0)
+
+    updateCountBadge(
+        document.getElementById("nav-table-count"),
+        data.occupiedTables
     );
+
+    updateCountBadge(
+        document.getElementById("nav-order-count"),
+        data.openOrders ?? data.pendingOrders
+    );
+
+    updateRequestCount(
+        Number(data.openRequests ?? data.staffRequests ?? 0)
+    );
+}
+
+function updateCountBadge(element, count) {
+
+    const value = Number(count);
+
+    element.textContent =
+        Number.isFinite(value) ? String(value) : "0";
+
+    element.hidden =
+        !Number.isFinite(value) || value <= 0;
+
 }
 
 // ========================================
@@ -2625,9 +2648,7 @@ function updateRequestCount(count) {
 
     for (const element of elements) {
 
-        element.textContent = count;
-
-        element.hidden = count === 0;
+        updateCountBadge(element, count);
 
     }
 

@@ -649,6 +649,30 @@ button:disabled {
     border-color: var(--burgundy);
 }
 
+.dashboard-toast:not([hidden]) {
+    position: fixed;
+    top: 88px;
+    right: 24px;
+    z-index: 1000;
+    width: min(420px, calc(100vw - 32px));
+    margin: 0;
+    border-radius: 4px;
+    box-shadow: 0 8px 24px #24131324;
+    animation: dashboardToastEnter 0.2s ease-out;
+}
+
+@keyframes dashboardToastEnter {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .staff-footer {
     text-align: center;
     padding: 25px;
@@ -736,6 +760,11 @@ button:disabled {
 }
 
 @media (max-width: 500px) {
+
+    .dashboard-toast:not([hidden]) {
+        top: 76px;
+        right: 16px;
+    }
 
     .stats-grid,
     .tables-grid {
@@ -1348,7 +1377,6 @@ button:disabled {
 .staff-request-card-content {
 
     padding: 22px;
-
 }
 
 .staff-request-card-content h3 {

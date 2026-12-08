@@ -89,11 +89,20 @@ router.get("/overview", async (req, res) => {
 
         const [orders] = await pool.execute(`
             SELECT
-                COUNT(*) AS pending_orders
+                COUNT(
+                    CASE
+                        WHEN status = 'submitted'
+                        THEN 1
+                    END
+                ) AS pending_orders,
+                COUNT(*) AS open_orders
 
             FROM orders
 
-            WHERE status = 'submitted'
+            WHERE status IN (
+                'submitted',
+                'preparing'
+            )
         `);
 
 
@@ -124,11 +133,21 @@ router.get("/overview", async (req, res) => {
 
         const [requests] = await pool.execute(`
 
-            SELECT COUNT(*) AS pending_requests
+            SELECT
+                COUNT(
+                    CASE
+                        WHEN status = 'pending'
+                        THEN 1
+                    END
+                ) AS pending_requests,
+                COUNT(*) AS open_requests
 
             FROM staff_requests
 
-            WHERE status = 'pending'
+            WHERE status IN (
+                'pending',
+                'acknowledged'
+            )
 
         `);
 
@@ -147,11 +166,17 @@ router.get("/overview", async (req, res) => {
                 pendingOrders:
                     Number(orders[0].pending_orders),
 
+                openOrders:
+                    Number(orders[0].open_orders),
+
                 todayRevenue:
                     Number(payments[0].today_revenue),
 
                 staffRequests:
-                    Number(requests[0].pending_requests)
+                    Number(requests[0].pending_requests),
+
+                openRequests:
+                    Number(requests[0].open_requests)
             }
 
         });

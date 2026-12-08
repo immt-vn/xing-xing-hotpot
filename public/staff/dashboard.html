@@ -81,6 +81,11 @@
                         data-page="tables">
                     <span class="nav-icon" aria-hidden="true">TB</span>
                     Tables
+                    <span id="nav-table-count"
+                          class="nav-count"
+                          hidden>
+                        0
+                    </span>
 
                 </button>
 
@@ -88,6 +93,11 @@
                         data-page="orders">
                     <span class="nav-icon" aria-hidden="true">OR</span>
                     Orders
+                    <span id="nav-order-count"
+                          class="nav-count"
+                          hidden>
+                        0
+                    </span>
                 </button>
 
                 <button class="nav-item"
@@ -237,7 +247,7 @@
             <main class="staff-main">
 
                 <p id="dashboard-message"
-                   class="dashboard-message"
+                   class="dashboard-message dashboard-toast"
                    role="status"
                    hidden>
                 </p>
