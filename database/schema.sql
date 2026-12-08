@@ -4,7 +4,6 @@ CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 
 USE xing_xing_hotpot;
-
 -- 1. Food categories
 CREATE TABLE IF NOT EXISTS categories (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -158,45 +157,6 @@ CREATE TABLE IF NOT EXISTS payments (
         REFERENCES dining_sessions(id)
 );
 
--- 9. Sauce bar ingredients
-CREATE TABLE IF NOT EXISTS sauce_ingredients (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL UNIQUE,
-    category VARCHAR(50),
-    image VARCHAR(255),
-    allergens VARCHAR(255),
-    available BOOLEAN DEFAULT TRUE
-);
-
--- 10. Recommended sauce recipes
-CREATE TABLE IF NOT EXISTS sauce_recipes (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    chinese_name VARCHAR(100),
-    description TEXT,
-    flavor_profile VARCHAR(100),
-    recommended_pairing VARCHAR(255),
-    image VARCHAR(255)
-);
-
--- 11. Ingredients in each recipe
-CREATE TABLE IF NOT EXISTS sauce_recipe_items (
-    recipe_id INT NOT NULL,
-    ingredient_id INT NOT NULL,
-    quantity DECIMAL(5,2) NOT NULL,
-    unit VARCHAR(20) DEFAULT 'tsp',
-
-    PRIMARY KEY (recipe_id, ingredient_id),
-
-    CHECK (quantity > 0),
-
-    FOREIGN KEY (recipe_id)
-        REFERENCES sauce_recipes(id),
-
-    FOREIGN KEY (ingredient_id)
-        REFERENCES sauce_ingredients(id)
-);
-
 -- 12. Staff accounts
 CREATE TABLE IF NOT EXISTS staff_accounts (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -223,8 +183,6 @@ CREATE TABLE IF NOT EXISTS staff_sessions (
         REFERENCES staff_accounts(id)
         ON DELETE CASCADE
 );
-
-USE xing_xing_hotpot;
 
 CREATE TABLE IF NOT EXISTS staff_requests (
 
