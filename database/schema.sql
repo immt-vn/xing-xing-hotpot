@@ -1,4 +1,4 @@
-
+USE xing_xing_hotpot;
 CREATE DATABASE IF NOT EXISTS xing_xing_hotpot
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;

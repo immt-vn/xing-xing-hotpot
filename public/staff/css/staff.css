@@ -22,6 +22,7 @@ body {
     background: var(--background);
     color: var(--text);
     font-family: "Jost", sans-serif;
+    overflow: hidden;
 }
 
 button, input, select {
@@ -78,7 +79,7 @@ button:disabled {
 .staff-layout {
     display: grid;
     grid-template-columns: 245px minmax(0, 1fr);
-    min-height: 100vh;
+    height: 100vh;
 }
 
 
@@ -160,10 +161,13 @@ button:disabled {
     transition: background 0.2s ease;
 }
 
-.nav-item > span:first-child {
+.nav-item > .nav-icon {
     width: 20px;
+    flex-shrink: 0;
     text-align: center;
-    font-size: 19px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
     color: var(--light-gold);
 }
 
@@ -252,8 +256,11 @@ button:disabled {
 
 .staff-workspace {
     min-width: 0;
+    min-height: 0;
+    height: 100vh;
     display: flex;
     flex-direction: column;
+    overflow-y: auto;
 }
 
 .staff-header {
