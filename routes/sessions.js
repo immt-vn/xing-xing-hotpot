@@ -274,7 +274,7 @@ router.post("/join", async (req, res) => {
             );
 
         }
-s
+
         // Retrieve temporary access code
 
         const [codes] =
