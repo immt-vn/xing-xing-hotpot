@@ -14,10 +14,20 @@ const loginButton =
 const loginError =
     document.getElementById("login-error");
 
+const activeSessionNotice =
+    document.getElementById("active-session-notice");
+
+const activeSessionName =
+    document.getElementById("active-session-name");
+
+const switchAccountButton =
+    document.getElementById("switch-account-button");
+
 const togglePassword =
     document.getElementById("toggle-password");
 
 let isLoggingIn = false;
+let hasActiveStaffSession = false;
 
 
 // ========================================
@@ -39,6 +49,36 @@ togglePassword.addEventListener("click", () => {
         "aria-pressed",
         String(isHidden)
     );
+
+});
+
+switchAccountButton.addEventListener("click", async () => {
+
+    switchAccountButton.disabled = true;
+
+    switchAccountButton.textContent =
+        "Signing Out...";
+
+    showLoginError("");
+
+    try {
+
+        await staffLogout();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showLoginError(
+            error.message || "Unable to sign out."
+        );
+
+        switchAccountButton.disabled = false;
+
+        switchAccountButton.textContent =
+            "Sign Out to Switch Accounts";
+
+    }
 
 });
 
@@ -66,7 +106,11 @@ loginForm.addEventListener(
 
         event.preventDefault();
 
-        if (isLoggingIn || loginButton.disabled) {
+        if (
+            isLoggingIn ||
+            loginButton.disabled ||
+            hasActiveStaffSession
+        ) {
             return;
         }
 
@@ -155,9 +199,14 @@ async function initializeLogin() {
 
         if (staff) {
 
-            window.location.replace(
-                "/staff/dashboard.html"
-            );
+            hasActiveStaffSession = true;
+
+            activeSessionName.textContent =
+                staff.fullName || staff.username;
+
+            activeSessionNotice.hidden = false;
+
+            loginButton.disabled = true;
 
             return;
 

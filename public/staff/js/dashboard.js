@@ -371,28 +371,45 @@ function renderStaffInformation() {
 // LOGOUT
 // ========================================
 
+async function signOutStaff(button, confirmation) {
+
+    if (!confirm(confirmation)) {
+        return;
+    }
+
+    button.disabled = true;
+
+    try {
+
+        await staffLogout();
+
+    } catch (error) {
+
+        handleStaffError(error);
+
+        button.disabled = false;
+
+    }
+
+}
+
 document.getElementById("staff-logout")
-    .addEventListener("click", async event => {
+    .addEventListener("click", event => {
 
-        const button = event.currentTarget;
+        signOutStaff(
+            event.currentTarget,
+            "Sign out of the Staff Portal?"
+        );
 
-        if (!confirm("Sign out of the Staff Portal?")) {
-            return;
-        }
+    });
 
-        button.disabled = true;
+document.getElementById("staff-switch-account")
+    .addEventListener("click", event => {
 
-        try {
-
-            await staffLogout();
-
-        } catch (error) {
-
-            handleStaffError(error);
-
-            button.disabled = false;
-
-        }
+        signOutStaff(
+            event.currentTarget,
+            "Sign out and switch staff accounts?"
+        );
 
     });
 

@@ -177,6 +177,33 @@ input {
     margin-bottom: 35px;
 }
 
+.active-session-notice {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 14px;
+    border-left: 3px solid var(--gold);
+    background: #f4efe5;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.switch-account-button {
+    align-self: flex-start;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    background: var(--paper);
+    color: var(--burgundy);
+    font-size: 12px;
+}
+
+.switch-account-button:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: #f9f6f0;
+}
+
 .form-field {
     margin-bottom: 24px;
 }
