@@ -484,20 +484,3 @@
     }, 30000);
 
 })();
-
-if (
-    isRefreshing ||
-    isManagingAccessCode ||
-    isUpdatingOrder ||
-    isUpdatingStaffRequest ||
-    isLoadingTables ||
-    isLoadingStaffOrders ||
-    isLoadingStaffRequests ||
-    isLoadingStaffPayments
-) {
-
-    scheduleRefresh(300);
-
-    return;
-
-}

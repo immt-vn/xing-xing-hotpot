@@ -473,6 +473,7 @@ router.post("/join", async (req, res) => {
 
         transactionOpen = false;
 
+        void notifyStaff("table:updated");
 
         // Issue customer authentication cookie
 

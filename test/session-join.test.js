@@ -4,10 +4,13 @@ const express = require("express");
 const cookieParser = require("cookie-parser");
 
 const dbPath = require.resolve("../db");
+const realtimePath = require.resolve("../utils/realtime");
 const sessionManagerPath =
     require.resolve("../utils/session-manager");
 const routePath = require.resolve("../routes/sessions");
 const originalDbModule = require.cache[dbPath];
+const originalRealtimeModule =
+    require.cache[realtimePath];
 const originalSessionManagerModule =
     require.cache[sessionManagerPath];
 const originalRouteModule =
@@ -22,6 +25,7 @@ const codeHash = hashAccessCode(2, "123456");
 
 let transactionCommits = 0;
 let transactionRollbacks = 0;
+const staffEvents = [];
 
 const connection = {
     beginTransaction: async () => {},
@@ -94,6 +98,17 @@ require.cache[dbPath] = {
     exports: pool
 };
 
+require.cache[realtimePath] = {
+    id: realtimePath,
+    filename: realtimePath,
+    loaded: true,
+    exports: {
+        notifyStaff: async event => {
+            staffEvents.push(event);
+        }
+    }
+};
+
 require.cache[sessionManagerPath] = {
     id: sessionManagerPath,
     filename: sessionManagerPath,
@@ -160,6 +175,13 @@ after(async () => {
         delete require.cache[sessionManagerPath];
     }
 
+    if (originalRealtimeModule) {
+        require.cache[realtimePath] =
+            originalRealtimeModule;
+    } else {
+        delete require.cache[realtimePath];
+    }
+
     if (originalDbModule) {
         require.cache[dbPath] = originalDbModule;
     } else {
@@ -183,5 +205,6 @@ test("valid table access code creates a dining session", async () => {
     assert.equal(result.data.table_number, 7);
     assert.equal(transactionCommits, 1);
     assert.equal(transactionRollbacks, 0);
+    assert.deepEqual(staffEvents, ["table:updated"]);
     assert.ok(response.headers.get("set-cookie").includes("xing_session="));
 });
