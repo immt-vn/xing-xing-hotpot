@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Login | XING XING</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@400;500;600&family=Noto+Serif+SC:wght@400;600&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="/staff/css/login.css">
+
+    <script src="/staff/js/staff-api.js" defer></script>
+
+    <script src="/staff/js/login.js" defer></script>
+
+</head>
+
+<body>
+
+    <main class="login-layout">
+
+        <!-- BRAND SECTION -->
+
+        <section class="brand-panel">
+
+            <div class="brand-decoration"></div>
+
+            <div class="brand-content">
+
+                <span class="chinese-logo">
+                    星星
+                </span>
+
+                <h1>XING XING</h1>
+
+                <span class="brand-subtitle">
+                    CHINESE HOTPOT HOUSE
+                </span>
+
+                <div class="brand-divider">
+                    ✧
+                </div>
+
+                <h2>
+                    Exceptional Dining Begins
+                    With Exceptional Service.
+                </h2>
+
+                <p>
+                    Every table tells a story.
+                    Every detail matters.
+                </p>
+
+            </div>
+
+            <span class="brand-footer">
+                RESTAURANT MANAGEMENT PORTAL
+            </span>
+
+        </section>
+
+
+        <!-- LOGIN SECTION -->
+
+        <section class="login-panel">
+
+            <div class="login-content">
+
+                <span class="eyebrow">
+                    AUTHORIZED STAFF ACCESS
+                </span>
+
+                <h2>Welcome Back.</h2>
+
+                <p class="login-description">
+
+                    Sign in to manage restaurant
+                    operations and deliver an
+                    exceptional dining experience.
+
+                </p>
+
+                <form id="staff-login-form">
+
+                    <div class="form-field">
+
+                        <label for="username">
+                            Username
+                        </label>
+
+                        <input type="text"
+                               id="username"
+                               name="username"
+                               placeholder="Enter your username"
+                               autocomplete="username"
+                               maxlength="50"
+                               required>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+                        <div class="password-field">
+
+                            <input type="password"
+                                   id="password"
+                                   name="password"
+                                   placeholder="Enter your password"
+                                   autocomplete="current-password"
+                                   maxlength="128"
+                                   required>
+
+                            <button type="button"
+                                    id="toggle-password"
+                                    class="toggle-password"
+                                    aria-pressed="false">
+
+                                Show
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <p id="login-error"
+                       class="login-error"
+                       role="alert"
+                       hidden>
+                    </p>
+
+                    <button type="submit"
+                            id="login-button"
+                            class="login-button"
+                            disabled>
+
+                        Sign In →
+
+                    </button>
+
+                </form>
+
+                <div class="login-notice">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5">
+
+                        <rect x="5" y="10"
+                              width="14" height="11"
+                              rx="2"/>
+
+                        <path d="M8 10V6a4 4 0 0 1 8 0v4"/>
+
+                    </svg>
+
+                    <span>
+                        Authorized restaurant personnel only.
+                    </span>
+
+                </div>
+
+                <a href="/" class="customer-link">
+                    ← Return to Customer Website
+                </a>
+
+            </div>
+
+            <footer class="login-footer">
+
+                © 2026 Xing Xing Hotpot House.
+
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

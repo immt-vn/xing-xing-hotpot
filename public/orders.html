@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Your Orders | XING XING 星星</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@400;500;600&family=Noto+Serif+SC:wght@400;600&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/orders.css">
+    <link rel="stylesheet"
+        href="/css/staff-request.css">
+
+    <script src="/api/staff/socket.io/socket.io.js"defer></script>
+    <script src="/js/api.js" defer></script>
+    <script src="/js/orders.js" defer></script>
+    <script src="/js/staff-request.js" defer></script>
+    <script src="/js/realtime.js" defer></script>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="orders-header">
+
+        <a href="/" class="orders-brand">
+
+            <span class="orders-logo">星星</span>
+
+            <div>
+
+                <strong>XING XING</strong>
+
+                <small>CHINESE HOTPOT HOUSE</small>
+
+            </div>
+
+        </a>
+
+        <div class="orders-header-actions">
+
+            <span id="orders-table-number">
+                Your Table
+            </span>
+
+            <a href="/menu.html"
+               class="orders-back-link">
+
+                Back to Menu
+
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="orders-page">
+
+        <section class="orders-intro">
+
+            <span class="orders-eyebrow">
+
+                ✧ THE XING XING EXPERIENCE ✧
+
+            </span>
+
+            <h1>Your Orders.</h1>
+
+            <span class="orders-chinese">
+                您的订单
+            </span>
+
+            <p>
+
+                Every dish, every moment,
+                shared together.
+
+            </p>
+
+        </section>
+
+
+        <div class="orders-layout">
+
+            <!-- ORDER HISTORY -->
+
+            <section class="orders-history">
+
+                <div class="orders-section-header">
+
+                    <h2>Dining History</h2>
+
+                    <button id="refresh-orders"
+                            type="button"
+                            class="orders-refresh">
+
+                        Refresh
+
+                    </button>
+
+                </div>
+
+                <p id="orders-status"
+                   role="status">
+
+                    Loading your orders...
+
+                </p>
+
+                <div id="orders-list"></div>
+
+            </section>
+
+
+            <!-- BILL SUMMARY -->
+
+            <aside class="bill-summary">
+
+                <span class="bill-eyebrow">
+
+                    YOUR DINING EXPERIENCE
+
+                </span>
+
+                <h2>Your Bill.</h2>
+
+                <div class="bill-divider"></div>
+
+                <div class="bill-row">
+
+                    <span>Submitted Orders</span>
+
+                    <strong id="bill-order-count">
+                        0
+                    </strong>
+
+                </div>
+
+                <div class="bill-row">
+
+                    <span>Total Items</span>
+
+                    <strong id="bill-item-count">
+                        0
+                    </strong>
+
+                </div>
+
+                <div class="bill-divider"></div>
+
+                <span class="bill-total-label">
+
+                    TOTAL AMOUNT
+
+                </span>
+
+                <strong id="bill-total"
+                        class="bill-total">
+
+                    0 ₫
+
+                </strong>
+
+                <p class="bill-note">
+
+                    Your bill includes all
+                    non-cancelled orders from
+                    your current dining session.
+
+                </p>
+
+                <button id="request-bill"
+                        class="bill-primary"
+                        disabled>
+
+                    Continue to Payment →
+
+                </button>
+
+                <a href="/menu.html"
+                   class="bill-secondary">
+
+                    + Order More
+
+                </a>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="orders-footer">
+
+        <h2>星星 XING XING</h2>
+
+        <p>
+
+            Good food. Good company.
+            A little starlight.
+
+        </p>
+
+        <small>
+
+            &copy; 2026 Xing Xing Hotpot House.
+
+        </small>
+
+    </footer>
+
+</body>
+
+</html>

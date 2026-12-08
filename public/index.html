@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="css/home.css">
 
     <!-- JavaScript -->
+    <script src="js/api.js" defer></script>
     <script src="js/main.js" defer></script>
 </head>
 
@@ -344,7 +345,7 @@
         <h2>星星 XING XING</h2>
 
         <p>
-            Good food. Good company. A little starlight.
+            Good food. Good restaurant. A little starlight.
         </p>
 
         <small>
@@ -387,7 +388,38 @@
                 <option value="7">Table 07</option>
                 <option value="8">Table 08</option>
             </select>
+            <div class="table-access-field">
 
+                <label for="table-access-code">
+
+                    Table Access Code
+
+                </label>
+
+                <input type="text"
+                    id="table-access-code"
+                    class="access-code-input"
+                    inputmode="numeric"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    autocomplete="off"
+                    placeholder="000000"
+                    required>
+
+                <small class="access-code-help">
+
+                    Please ask our staff for your
+                    six-digit table access code.
+
+                </small>
+
+                <p id="table-access-error"
+                class="access-code-error"
+                role="alert"
+                hidden></p>
+
+            </div>
+            
             <button type="submit"
                     class="btn btn-primary">
                 Begin Ordering

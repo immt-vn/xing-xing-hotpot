@@ -4,7 +4,7 @@
 // ==========================
 
 const foodGrid = document.getElementById("food-grid");
-
+let menuReady = false;
 const searchInput =
     document.getElementById("search-input");
 
@@ -186,6 +186,10 @@ function getFilteredMenu() {
 // ==========================
 
 function renderMenu() {
+
+    if (!menuReady) {
+        return;
+    }
 
     const filtered = getFilteredMenu();
 
@@ -500,12 +504,55 @@ document.getElementById("close-food-dialog")
     });
 
 
+
 // ==========================
 // 9. TABLE INFORMATION
 // ==========================
 
 const tableDialog =
     document.getElementById("menu-table-dialog");
+
+const menuTableForm =
+    document.getElementById("menu-table-form");
+
+const menuTableNumber =
+    document.getElementById("menu-table-number");
+
+const menuAccessInput =
+    document.getElementById("menu-access-code");
+
+const menuAccessError =
+    document.getElementById("menu-access-error");
+
+menuAccessInput.addEventListener("input", () => {
+
+    menuAccessInput.value =
+        menuAccessInput.value
+            .replace(/\D/g, "")
+            .slice(0, 6);
+
+    menuAccessError.hidden = true;
+
+    menuAccessInput.removeAttribute(
+        "aria-invalid"
+    );
+
+});
+
+
+tableDialog.addEventListener("close", () => {
+
+    menuAccessInput.value = "";
+
+    menuAccessError.hidden = true;
+
+    menuAccessInput.removeAttribute(
+        "aria-invalid"
+    );
+
+});
+
+// Display current table information
 
 function renderTableInfo() {
 
@@ -521,10 +568,13 @@ function renderTableInfo() {
 
         tableInfo.textContent =
             `Table ${
-                String(session.tableNumber).padStart(2, "0")
+                String(session.tableNumber)
+                    .padStart(2, "0")
             }`;
 
-        changeTable.textContent = "Change Table";
+        changeTable.textContent = "Table Selected";
+
+        changeTable.disabled = true;
 
     } else {
 
@@ -532,23 +582,69 @@ function renderTableInfo() {
 
         changeTable.textContent = "Select Table";
 
+        changeTable.disabled = false;
+
     }
+
 }
 
-document.getElementById("change-table")
-    .addEventListener("click", () => {
 
-        const session = getDiningSession();
+// Open table selection dialog
+
+async function openMenuTableDialog() {
+
+    try {
+
+        const previousSession = getDiningSession();
+
+        const session =
+            await refreshDiningSession();
+
+        if (
+            previousSession &&
+            previousSession.id !== session?.id
+        ) {
+            clearCart();
+        }
+
+        renderTableInfo();
 
         if (session) {
 
-            document.getElementById("menu-table-number")
-                .value = session.tableNumber;
+            saveCart();
+
+            showToast(
+                `You are already at Table ${
+                    session.tableNumber
+                }.`
+            );
+
+            return;
+
         }
 
-        tableDialog.showModal();
+        if (!tableDialog.open) {
+            tableDialog.showModal();
+        }
 
-    });
+        await loadTableOptions(menuTableNumber);
+
+    } catch (error) {
+
+        showToast(error.message);
+
+    }
+
+}
+
+
+// Open dialog button
+
+document.getElementById("change-table")
+    .addEventListener("click", openMenuTableDialog);
+
+
+// Close dialog button
 
 document.getElementById("close-table-dialog")
     .addEventListener("click", () => {
@@ -557,61 +653,366 @@ document.getElementById("close-table-dialog")
 
     });
 
-document.getElementById("menu-table-form")
-    .addEventListener("submit", event => {
 
-        event.preventDefault();
+// Close when clicking outside
 
-        const tableNumber = Number(
-            document.getElementById("menu-table-number").value
-        );
+tableDialog.addEventListener("click", event => {
 
-        const previous = getDiningSession();
-
-        if (previous &&
-            previous.tableNumber !== tableNumber &&
-            cart.length > 0) {
-
-            if (!confirm(
-                "Changing tables will clear your current selection. Continue?"
-            )) {
-                return;
-            }
-
-            clearCart();
-        }
-
-        const session = {
-            tableNumber,
-            startedAt:
-                previous && previous.tableNumber === tableNumber
-                    ? previous.startedAt
-                    : new Date().toISOString()
-        };
-
-        localStorage.setItem(
-            SESSION_KEY,
-            JSON.stringify(session)
-        );
-
-        const url = new URL(window.location.href);
-
-        url.searchParams.set("table", tableNumber);
-
-        history.replaceState(null, "", url);
+    if (event.target === tableDialog) {
 
         tableDialog.close();
 
-        renderTableInfo();
+    }
 
-        showToast(`Table ${tableNumber} selected.`);
+});
 
-    });
 
+// Submit selected table
+
+
+menuTableForm.addEventListener(
+    "submit",
+    async event => {
+
+        event.preventDefault();
+
+        if (!menuReady) {
+
+            showToast(
+                "Please wait for the menu to load."
+            );
+
+            return;
+
+        }
+
+        const tableNumber = Number(
+            menuTableNumber.value
+        );
+
+        const accessCode =
+            menuAccessInput.value.trim();
+
+        const submitButton =
+            menuTableForm.querySelector(
+                'button[type="submit"]'
+            );
+
+        if (submitButton.disabled) {
+            return;
+        }
+
+        menuAccessError.hidden = true;
+
+
+        // Validate selected table
+
+        if (
+            !Number.isInteger(tableNumber) ||
+            tableNumber < 1
+        ) {
+
+            menuAccessError.textContent =
+                "Please select your table.";
+
+            menuAccessError.hidden = false;
+
+            return;
+
+        }
+
+
+        // Validate access code
+
+        if (!/^\d{6}$/.test(accessCode)) {
+
+            menuAccessError.textContent =
+                "Please enter a six-digit access code.";
+
+            menuAccessError.hidden = false;
+
+            menuAccessInput.focus();
+
+            return;
+
+        }
+
+
+        // Prevent repeated submissions
+
+        submitButton.disabled = true;
+
+        submitButton.textContent =
+            "Verifying Access...";
+
+        menuAccessInput.disabled = true;
+
+        try {
+
+            const previousSession =
+                getDiningSession();
+
+
+            // Authenticate and join table
+
+            const session =
+                await joinDiningSession(
+
+                    tableNumber,
+
+                    accessCode
+
+                );
+
+
+            // Prevent transferring another
+            // dining session's cart
+
+            if (
+                previousSession &&
+                previousSession.id !== session.id
+            ) {
+
+                clearCart();
+
+            }
+
+
+            // Associate current browsing cart
+
+            saveCart();
+
+            renderCart();
+
+
+            // Update the page URL
+
+            const url = new URL(
+                window.location.href
+            );
+
+            url.searchParams.set(
+                "table",
+                session.tableNumber
+            );
+
+            history.replaceState(
+                null,
+                "",
+                url
+            );
+
+
+            // Update interface
+
+            menuAccessInput.value = "";
+
+            tableDialog.close();
+
+            renderTableInfo();
+
+            showToast(
+                `Welcome to Table ${
+                    session.tableNumber
+                }.`
+            );
+
+        } catch (error) {
+
+            console.error(error);
+
+            menuAccessError.textContent =
+                error.message ||
+                "Unable to verify your access code.";
+
+            menuAccessError.hidden = false;
+
+            menuAccessInput.setAttribute(
+                "aria-invalid",
+                "true"
+            );
+
+            menuAccessInput.value = "";
+
+            if (error.status === 409) {
+
+                try {
+
+                    await loadTableOptions(
+                        menuTableNumber
+                    );
+
+                } catch (loadError) {
+
+                    console.error(loadError);
+
+                }
+
+            }
+
+        } finally {
+
+            submitButton.disabled = false;
+
+            submitButton.textContent =
+                "Confirm Table";
+
+            menuAccessInput.disabled = false;
+
+        }
+
+    }
+);
 
 // ==========================
 // 10. INITIALIZE PAGE
 // ==========================
 
-renderTableInfo();
-renderMenu();
+async function initializeMenuPage() {
+
+    const resultCount =
+        document.getElementById("result-count");
+
+    resultCount.textContent = "Loading menu...";
+
+    document.getElementById("submit-order")
+        .disabled = true;
+
+    foodGrid.innerHTML = `
+        <p>Loading our menu collection...</p>
+    `;
+
+    try {
+
+        // Wait for menu data and session information
+        await Promise.all([
+            loadMenuData(),
+            refreshDiningSession()
+        ]);
+
+        // Restore cart after menu is available
+        initializeCart();
+
+        menuReady = true;
+
+        renderTableInfo();
+        renderMenu();
+
+        // Synchronize table URL with verified session
+        const session = getDiningSession();
+
+        const url = new URL(window.location.href);
+
+        if (session) {
+
+            url.searchParams.set(
+                "table",
+                session.tableNumber
+            );
+
+        } else {
+
+            url.searchParams.delete("table");
+
+        }
+
+        history.replaceState(null, "", url);
+
+    } catch (error) {
+
+        console.error(error);
+
+        resultCount.textContent =
+            "Unable to load menu";
+
+        foodGrid.innerHTML = `
+            <div class="empty-cart">
+
+                <h3>Unable to load our menu.</h3>
+
+                <p>
+                    Please check your connection
+                    and try again.
+                </p>
+
+                <button id="retry-menu"
+                        class="btn btn-primary">
+                    Try Again
+                </button>
+
+            </div>
+        `;
+
+        document.getElementById("retry-menu")
+            .addEventListener("click", () => {
+
+                window.location.reload();
+
+            });
+
+    }
+
+}
+initializeMenuPage();
+
+
+// ========================================
+// CUSTOMER MENU UPDATE NOTIFICATION
+// ========================================
+
+function showMenuUpdateNotice() {
+
+    if (
+        document.getElementById("menu-update-notice")
+    ) {
+        return;
+    }
+
+    const notice = document.createElement("div");
+
+    notice.id = "menu-update-notice";
+
+    notice.setAttribute("role", "status");
+
+    notice.innerHTML = `
+
+        <div>
+
+            <strong>
+                Our menu has been updated.
+            </strong>
+
+            <p>
+                Some dishes may have changed availability.
+            </p>
+
+        </div>
+
+        <button
+            type="button"
+            id="reload-updated-menu"
+        >
+
+            Refresh Menu
+
+        </button>
+
+    `;
+
+    document.body.appendChild(notice);
+
+    document.getElementById(
+        "reload-updated-menu"
+    ).addEventListener("click", () => {
+
+        window.location.reload();
+
+    });
+
+}
+
+document.addEventListener(
+    "xing:menu-updated",
+    showMenuUpdateNotice
+);
+

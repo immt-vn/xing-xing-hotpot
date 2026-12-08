@@ -1,0 +1,429 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Your Payment | XING XING 星星</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@400;500;600&family=Noto+Serif+SC:wght@400;600&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="css/global.css">
+
+    <link rel="stylesheet" href="css/payment.css">
+
+    <script src="js/api.js" defer></script>
+
+    <script src="js/payment.js" defer></script>
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="payment-header">
+
+        <a href="/" class="payment-brand">
+
+            <span class="payment-logo">星星</span>
+
+            <div>
+                <strong>XING XING</strong>
+                <small>CHINESE HOTPOT HOUSE</small>
+            </div>
+
+        </a>
+
+        <span id="payment-table">
+            Your Table
+        </span>
+
+        <a href="/orders.html"
+           id="back-to-orders"
+           class="payment-back">
+
+            Back to Orders
+
+        </a>
+
+    </header>
+
+
+    <main class="payment-page">
+
+        <!-- LOADING AND ERROR MESSAGE -->
+
+        <p id="payment-status"
+           class="payment-status"
+           role="status">
+
+            Preparing your bill...
+
+        </p>
+
+        <button id="retry-payment"
+                class="payment-secondary"
+                hidden>
+
+            Try Again
+
+        </button>
+
+
+        <!-- PAYMENT INTERFACE -->
+
+        <section id="checkout-section" hidden>
+
+            <div class="payment-intro">
+
+                <span class="payment-eyebrow">
+
+                    ✧ COMPLETE YOUR EXPERIENCE ✧
+
+                </span>
+
+                <h1>Your Payment.</h1>
+
+                <span class="payment-chinese">
+                    结账付款
+                </span>
+
+                <p>
+
+                    A wonderful meal.
+                    A moment to remember.
+
+                </p>
+
+            </div>
+
+
+            <div class="payment-layout">
+
+                <!-- BILL SUMMARY -->
+
+                <aside class="payment-bill">
+
+                    <span class="payment-eyebrow">
+
+                        YOUR DINING BILL
+
+                    </span>
+
+                    <h2>Total Amount.</h2>
+
+                    <strong id="payment-total">
+                        0 ₫
+                    </strong>
+
+                    <div class="payment-divider"></div>
+
+                    <div class="payment-bill-row">
+
+                        <span>Restaurant Table</span>
+
+                        <strong id="bill-table">—</strong>
+
+                    </div>
+
+                    <div class="payment-bill-row">
+
+                        <span>Submitted Orders</span>
+
+                        <strong id="payment-order-count">
+                            0
+                        </strong>
+
+                    </div>
+
+                    <div class="payment-bill-row">
+
+                        <span>Total Items</span>
+
+                        <strong id="payment-item-count">
+                            0
+                        </strong>
+
+                    </div>
+
+                    <div class="payment-divider"></div>
+
+                    <p class="payment-note">
+
+                        Your final amount is calculated
+                        from all non-cancelled orders
+                        in your dining session.
+
+                    </p>
+
+                </aside>
+
+
+                <!-- PAYMENT METHODS -->
+
+                <section class="payment-method-section">
+
+                    <h2>Payment Method</h2>
+
+                    <p>
+                        Choose your preferred way to pay.
+                    </p>
+
+                    <form id="payment-form">
+
+                        <fieldset id="payment-methods">
+
+                            <legend class="visually-hidden">
+                                Select payment method
+                            </legend>
+
+
+                            <label class="payment-option">
+
+                                <input type="radio"
+                                       name="method"
+                                       value="mock_qr"
+                                       checked>
+
+                                <span class="method-icon">
+                                    QR
+                                </span>
+
+                                <span class="method-text">
+
+                                    <strong>QR Payment</strong>
+
+                                    <small>
+                                        Simulated mobile payment
+                                    </small>
+
+                                </span>
+
+                            </label>
+
+
+                            <label class="payment-option">
+
+                                <input type="radio"
+                                       name="method"
+                                       value="mock_card">
+
+                                <span class="method-icon">
+                                    ▱
+                                </span>
+
+                                <span class="method-text">
+
+                                    <strong>
+                                        Credit / Debit Card
+                                    </strong>
+
+                                    <small>
+                                        Simulated card transaction
+                                    </small>
+
+                                </span>
+
+                            </label>
+
+
+                            <label class="payment-option">
+
+                                <input type="radio"
+                                       name="method"
+                                       value="mock_cash">
+
+                                <span class="method-icon">
+                                    ₫
+                                </span>
+
+                                <span class="method-text">
+
+                                    <strong>Cash</strong>
+
+                                    <small>
+                                        Simulated cash settlement
+                                    </small>
+
+                                </span>
+
+                            </label>
+
+                        </fieldset>
+
+
+                        <!-- PAYMENT METHOD PREVIEW -->
+
+                        <div id="method-preview"
+                             class="method-preview">
+
+                        </div>
+
+
+                        <p class="simulation-notice">
+
+                            This is a demonstration payment.
+                            No actual money will be transferred.
+                            Do not enter real banking information.
+
+                        </p>
+
+
+                        <button type="submit"
+                                id="confirm-payment"
+                                class="payment-primary"
+                                disabled>
+
+                            Confirm Payment
+
+                        </button>
+
+                    </form>
+
+                </section>
+
+            </div>
+
+        </section>
+
+
+        <!-- PAYMENT SUCCESS AND RECEIPT -->
+
+        <section id="receipt-section" hidden>
+
+            <div class="receipt-intro">
+
+                <div class="success-icon">
+
+                    <svg viewBox="0 0 80 80"
+                         aria-hidden="true">
+
+                        <circle cx="40"
+                                cy="40"
+                                r="35"/>
+
+                        <path d="M23 40 L35 52 L58 28"/>
+
+                    </svg>
+
+                </div>
+
+                <span class="payment-eyebrow">
+
+                    PAYMENT SUCCESSFUL
+
+                </span>
+
+                <h1>Until We Meet Again.</h1>
+
+                <span class="payment-chinese">
+                    感谢您的光临
+                </span>
+
+                <p>
+
+                    Thank you for sharing a meal
+                    beneath the stars.
+
+                </p>
+
+            </div>
+
+
+            <article class="receipt-card">
+
+                <div class="receipt-brand">
+
+                    <span>星星</span>
+
+                    <h2>XING XING</h2>
+
+                    <small>DIGITAL RECEIPT</small>
+
+                </div>
+
+                <div class="receipt-amount">
+
+                    <span>TOTAL PAID</span>
+
+                    <strong id="receipt-total">
+                        0 ₫
+                    </strong>
+
+                </div>
+
+                <div class="receipt-divider"></div>
+
+                <div id="receipt-details"></div>
+
+                <div class="receipt-divider"></div>
+
+                <p class="receipt-note">
+
+                    Your dining session has been completed.
+
+                    Thank you for visiting Xing Xing.
+
+                </p>
+
+                <p class="receipt-demo">
+
+                    Simulated transaction.
+                    Not a fiscal receipt.
+
+                </p>
+
+            </article>
+
+
+            <div class="receipt-actions">
+
+                <button id="print-receipt"
+                        class="payment-secondary">
+
+                    Print Receipt
+
+                </button>
+
+                <a href="/" class="payment-primary">
+
+                    Return to Homepage →
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer class="payment-footer">
+
+        <h2>星星 XING XING</h2>
+
+        <p>
+
+            Good food. Good company.
+            A little starlight.
+
+        </p>
+
+        <small>
+
+            &copy; 2026 Xing Xing Hotpot House.
+
+        </small>
+
+    </footer>
+
+</body>
+
+</html>

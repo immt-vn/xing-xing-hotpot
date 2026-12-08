@@ -15,11 +15,20 @@
 
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/menu.css">
-
+    <link rel="stylesheet"
+        href="/css/staff-request.css">
     <!-- JavaScript files: order matters -->
-    <script src="js/menu-data.js" defer></script>
-    <script src="js/cart.js" defer></script>
-    <script src="js/menu.js" defer></script>
+<script
+    src="/api/staff/socket.io/socket.io.js"
+    defer>
+</script>
+<script src="/js/api.js" defer></script>
+<script src="/js/menu-data.js" defer></script>
+<script src="/js/cart.js" defer></script>
+<script src="/js/menu.js" defer></script>
+<script src="/js/staff-request.js" defer></script>
+<script src="/js/realtime.js" defer></script>
+
 </head>
 
 <body>
@@ -44,10 +53,24 @@
             </button>
         </div>
 
-        <button id="header-cart" class="btn btn-outline">
-            Your Table
-            (<span id="header-cart-count">0</span>)
-        </button>
+<div class="menu-header-actions">
+
+    <a href="/orders.html"
+       class="order-history-link">
+
+        Your Orders
+
+    </a>
+
+    <button id="header-cart"
+            class="btn btn-outline">
+
+        Your Table
+        (<span id="header-cart-count">0</span>)
+
+    </button>
+
+</div>
 
     </header>
 
@@ -274,10 +297,13 @@
                 Confirm Selection
             </button>
 
-            <button id="clear-cart"
-                    class="clear-cart">
-                Clear Selection
-            </button>
+            <a href="/orders.html"
+                class="cart-history-link">
+
+                <span>Review Orders &amp; Pay</span>
+                <span class="cart-history-arrow" aria-hidden="true">→</span>
+
+            </a>
 
         </div>
 
@@ -301,6 +327,38 @@
     <!-- TABLE SELECTION DIALOG -->
     <dialog id="menu-table-dialog"
             class="table-dialog">
+        
+        <div class="table-access-field">
+
+            <label for="menu-access-code">
+
+                Table Access Code
+
+            </label>
+
+            <input type="text"
+                id="menu-access-code"
+                class="access-code-input"
+                inputmode="numeric"
+                maxlength="6"
+                pattern="[0-9]{6}"
+                autocomplete="off"
+                placeholder="000000"
+                required>
+
+            <small class="access-code-help">
+
+                Please ask our staff for your
+                six-digit table access code.
+
+            </small>
+
+            <p id="menu-access-error"
+            class="access-code-error"
+            role="alert"
+            hidden></p>
+
+        </div>
 
         <form id="menu-table-form">
 

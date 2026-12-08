@@ -1,0 +1,456 @@
+
+/* ========================================
+   CUSTOMER CALL STAFF COMPONENT
+   ======================================== */
+
+.call-staff-button {
+
+    position: fixed;
+    right: 24px;
+    bottom: 100px;
+    z-index: 90;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 14px 20px;
+
+    background: #781f26;
+    color: #fff8ec;
+
+    border: 1px solid #b49a6a;
+    border-radius: 40px;
+
+    font-family: "Jost", sans-serif;
+    font-size: 13px;
+
+    box-shadow: 0 6px 25px #50131833;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.25s ease,
+        background 0.25s ease;
+
+}
+
+.call-staff-button:hover {
+
+    transform: translateY(-3px);
+    background: #501318;
+
+}
+
+.call-staff-button svg {
+
+    width: 19px;
+    height: 19px;
+
+}
+
+.call-staff-button[hidden],
+.staff-request-dialog [hidden] {
+
+    display: none !important;
+
+}
+
+
+/* ASSISTANCE DIALOG */
+
+.staff-request-dialog {
+
+    width: min(540px, calc(100% - 24px));
+    max-height: 90dvh;
+
+    padding: 0;
+
+    border: 1px solid #b49a6a;
+    border-radius: 10px;
+
+    background: #f5f0e6;
+    color: #493329;
+
+    font-family: "Jost", sans-serif;
+
+    overflow-y: auto;
+
+}
+
+.staff-request-dialog::backdrop {
+
+    background: rgba(30, 10, 12, 0.65);
+    backdrop-filter: blur(4px);
+
+}
+
+.staff-request-header {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: #501318;
+    color: #dec39b;
+
+    padding: 18px 25px;
+
+}
+
+.staff-request-header strong {
+
+    font-size: 15px;
+    letter-spacing: 3px;
+
+}
+
+.staff-request-close {
+
+    background: transparent;
+    color: #dec39b;
+
+    border: none;
+    font-size: 25px;
+    cursor: pointer;
+
+}
+
+.staff-request-body {
+
+    padding: 28px;
+
+}
+
+.staff-request-eyebrow {
+
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #997b49;
+
+}
+
+.staff-request-body h2 {
+
+    font-family: "Cormorant Garamond", serif;
+    font-size: 36px;
+    line-height: 1.1;
+
+    color: #781f26;
+    font-weight: 500;
+
+    margin: 14px 0;
+
+}
+
+.staff-request-description {
+
+    color: #857465;
+    font-size: 13px;
+    line-height: 1.7;
+
+    margin-bottom: 24px;
+
+}
+
+
+/* ASSISTANCE OPTIONS */
+
+.staff-request-options {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+
+    margin-bottom: 24px;
+
+}
+
+.staff-request-option {
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+
+    padding: 17px;
+
+    border: 1px solid #ded0b8;
+    border-radius: 5px;
+
+    background: #fffbf4;
+    color: #493329;
+
+    text-align: left;
+    cursor: pointer;
+
+    transition: 0.2s ease;
+
+}
+
+.staff-request-option:hover,
+.staff-request-option.selected {
+
+    border-color: #781f26;
+    background: #f2e2d5;
+
+}
+
+.staff-request-option svg {
+
+    width: 25px;
+    height: 25px;
+
+    color: #781f26;
+
+}
+
+.staff-request-option strong {
+
+    font-size: 13px;
+    font-weight: 500;
+
+}
+
+.staff-request-option small {
+
+    color: #857465;
+    font-size: 11px;
+    line-height: 1.4;
+
+}
+
+
+/* NOTE INPUT */
+
+.staff-request-label {
+
+    display: block;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    margin-bottom: 10px;
+
+}
+
+.staff-request-note {
+
+    width: 100%;
+    min-height: 80px;
+
+    box-sizing: border-box;
+
+    padding: 12px;
+
+    font: inherit;
+    font-size: 13px;
+
+    border: 1px solid #ded0b8;
+    background: #fffbf4;
+
+    outline-color: #b49a6a;
+
+    resize: vertical;
+
+}
+
+.staff-request-counter {
+
+    display: block;
+
+    text-align: right;
+    color: #857465;
+    font-size: 11px;
+
+    margin: 6px 0 18px;
+
+}
+
+.staff-request-submit {
+
+    width: 100%;
+
+    padding: 15px;
+
+    background: #781f26;
+    color: #fff8ec;
+
+    border: 1px solid #781f26;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    cursor: pointer;
+
+}
+
+.staff-request-submit:disabled {
+
+    opacity: 0.5;
+    cursor: not-allowed;
+
+}
+
+.staff-request-error {
+
+    color: #a34242;
+    background: #f9e7e3;
+
+    border-left: 3px solid #a34242;
+
+    padding: 12px;
+
+    font-size: 12px;
+
+}
+
+
+/* REQUEST STATUS */
+
+.staff-request-status-panel {
+
+    text-align: center;
+    padding: 15px 0;
+
+}
+
+.staff-request-status-icon {
+
+    width: 75px;
+    height: 75px;
+
+    margin: 0 auto 20px;
+
+    display: grid;
+    place-items: center;
+
+    background: #e9ddca;
+    color: #781f26;
+
+    border-radius: 50%;
+
+}
+
+.staff-request-status-icon svg {
+
+    width: 34px;
+    height: 34px;
+
+}
+
+.staff-request-status-card {
+
+    padding: 20px;
+    margin: 20px 0;
+
+    background: #fffbf4;
+
+    border: 1px solid #ded0b8;
+
+    text-align: left;
+
+}
+
+.staff-request-detail-row {
+
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 12px 0;
+
+    border-bottom: 1px solid #ded0b8;
+
+    font-size: 13px;
+
+}
+
+.staff-request-detail-row:last-child {
+
+    border-bottom: none;
+
+}
+
+.staff-request-detail-row span {
+
+    color: #857465;
+
+}
+
+.staff-request-detail-row strong {
+
+    text-align: right;
+
+}
+
+.staff-request-status-actions {
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+}
+
+.staff-request-secondary {
+
+    padding: 12px;
+
+    background: transparent;
+    color: #781f26;
+
+    border: 1px solid #b49a6a;
+
+    font: inherit;
+    font-size: 13px;
+
+    cursor: pointer;
+
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .call-staff-button {
+
+        right: 16px;
+        bottom: 90px;
+
+        padding: 13px 17px;
+
+    }
+
+    .staff-request-body {
+
+        padding: 22px;
+
+    }
+
+    .staff-request-body h2 {
+
+        font-size: 30px;
+
+    }
+
+    .staff-request-option {
+
+        padding: 13px;
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .call-staff-button,
+    .staff-request-option {
+
+        transition: none;
+
+    }
+
+}

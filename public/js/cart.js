@@ -2,11 +2,10 @@
 // ==========================
 // 1. STORAGE AND UTILITIES
 // ==========================
-
 const CART_KEY = "xingCart";
 const CART_VERSION_KEY = "xingCartVersion";
-const CART_VERSION = 2;
-const SESSION_KEY = "xingDiningSession";
+const CART_SESSION_KEY = "xingCartSession";
+const CART_VERSION = 3;
 
 function readStorage(key, fallback) {
     try {
@@ -17,20 +16,6 @@ function readStorage(key, fallback) {
     }
 }
 
-function getDiningSession() {
-    const session = readStorage(SESSION_KEY, null);
-
-    if (
-        !session ||
-        !Number.isInteger(session.tableNumber) ||
-        session.tableNumber < 1 ||
-        session.tableNumber > 8
-    ) {
-        return null;
-    }
-
-    return session;
-}
 
 function formatPrice(price) {
     return new Intl.NumberFormat("vi-VN", {
@@ -63,79 +48,124 @@ function attachImageFallback(container) {
 }
 
 
+
 // ==========================
 // 2. LOAD EXISTING CART
 // ==========================
 
-const savedCartVersion =
-    readStorage(CART_VERSION_KEY, 1);
-const storedCart = readStorage(CART_KEY, []);
-const savedCart = savedCartVersion === 1 &&
-    Array.isArray(storedCart)
-        ? storedCart.map(item => {
-            if (!item || !Number.isInteger(item.id)) {
-                return item;
+let cart = [];
+
+function initializeCart() {
+
+    const session = getDiningSession();
+
+    const savedSessionId = readStorage(
+        CART_SESSION_KEY,
+        null
+    );
+
+    const savedVersion = readStorage(
+        CART_VERSION_KEY,
+        0
+    );
+
+    const storedCart = readStorage(
+        CART_KEY,
+        []
+    );
+
+    const currentSessionId = session?.id ?? null;
+
+    // Do not restore another session's cart
+    if (
+        savedVersion !== CART_VERSION ||
+        savedSessionId !== currentSessionId
+    ) {
+
+        cart = [];
+
+        saveCart();
+
+        renderCart();
+
+        return;
+
+    }
+
+    // Validate saved items against the current menu
+    cart = Array.isArray(storedCart)
+        ? storedCart.filter(item => {
+
+            if (
+                !item ||
+                !Number.isInteger(item.id) ||
+                !Number.isInteger(item.quantity) ||
+                item.quantity < 1 ||
+                item.quantity > 99
+            ) {
+                return false;
             }
 
-            return {
-                ...item,
-                id: item.id === 30 ? 1 : item.id + 1,
-                ...(Array.isArray(item.soups)
-                    ? {
-                        soups: item.soups.map(soupId =>
-                            Number.isInteger(soupId)
-                                ? soupId + 1
-                                : soupId
-                        )
-                    }
-                    : {})
-            };
-        })
-        : storedCart;
+            const food = menuItems.find(
+                food => food.id === item.id
+            );
 
-let cart = Array.isArray(savedCart)
-    ? savedCart.filter(item => {
-        if (!item ||
-            !menuItems.some(food => food.id === item.id) ||
-            !Number.isInteger(item.quantity) ||
-            item.quantity < 1 ||
-            item.quantity > 99) {
-            return false;
-        }
+            if (!food) {
+                return false;
+            }
 
-        const food = menuItems.find(food => food.id === item.id);
+            if (!food.requiresSoupSelection) {
+                return true;
+            }
 
-        if (!food.requiresSoupSelection) {
-            return true;
-        }
+            return (
+                Array.isArray(item.soups) &&
+                item.soups.length === 2 &&
+                item.soups[0] !== item.soups[1] &&
 
-        return Array.isArray(item.soups) &&
-            item.soups.length === 2 &&
-            item.soups.every(soupId =>
-                menuItems.some(soup =>
-                    soup.id === soupId &&
-                    soup.category === "broths" &&
-                    !soup.requiresSoupSelection
+                item.soups.every(soupId =>
+                    menuItems.some(soup =>
+                        soup.id === soupId &&
+                        soup.category === "broths" &&
+                        !soup.requiresSoupSelection
+                    )
                 )
-            ) &&
-            item.soups[0] !== item.soups[1];
-    })
-    : [];
+            );
 
-if (savedCartVersion === 1) {
-    localStorage.setItem(CART_KEY, JSON.stringify(cart));
-    localStorage.setItem(
-        CART_VERSION_KEY,
-        JSON.stringify(CART_VERSION)
-    );
+        })
+
+        : [];
+
+    saveCart();
+
+    renderCart();
+
 }
 
 
+// ==========================
+// SAVE CART
+// ==========================
+
 function saveCart() {
+
+    const session = getDiningSession();
+
     localStorage.setItem(
         CART_KEY,
         JSON.stringify(cart)
     );
+
+    localStorage.setItem(
+        CART_SESSION_KEY,
+        JSON.stringify(session?.id ?? null)
+    );
+
+    localStorage.setItem(
+        CART_VERSION_KEY,
+        JSON.stringify(CART_VERSION)
+    );
+
 }
 
 
@@ -144,9 +174,19 @@ function saveCart() {
 // ==========================
 
 function addToCart(id, quantity = 1, options = {}) {
+    if (hasPendingOrderRequest()) {
 
+        showToast(
+            "Please confirm your pending order first."
+        );
+
+        return;
+
+    }
     const food = menuItems.find(item => item.id === id);
-
+    if (isSubmittingOrder) {
+        return false;
+    }
     if (!food ||
         !Number.isInteger(quantity) ||
         quantity < 1) {
@@ -203,9 +243,19 @@ function addToCart(id, quantity = 1, options = {}) {
 // ==========================
 
 function updateQuantity(index, change) {
+    if (hasPendingOrderRequest()) {
+        showToast(
+            "Please confirm your pending order first."
+        );
 
+        return;
+
+    }
     const item = cart[index];
 
+    if (isSubmittingOrder) {
+        return;
+    }
     if (!item) return;
 
     item.quantity = Math.min(99, item.quantity + change);
@@ -224,7 +274,16 @@ function updateQuantity(index, change) {
 // ==========================
 
 function removeFromCart(index) {
+    if (hasPendingOrderRequest()) {
+        showToast(
+            "Please confirm your pending order first."
+        );
 
+        return;
+    }
+    if (isSubmittingOrder) {
+        return;
+    }
     cart.splice(index, 1);
 
     saveCart();
@@ -292,6 +351,33 @@ function renderCart() {
 
     document.getElementById("submit-order")
         .disabled = count === 0;
+
+    const orderSubmitButton =
+    document.getElementById("submit-order");
+
+    const pendingRequest =
+        hasPendingOrderRequest();
+
+    orderSubmitButton.disabled =
+
+        isSubmittingOrder ||
+
+        (
+            cart.length === 0 &&
+            !pendingRequest
+        );
+
+    orderSubmitButton.textContent =
+
+        isSubmittingOrder
+
+            ? "Submitting..."
+
+            : pendingRequest
+
+                ? "Retry Order"
+
+                : "Confirm Selection";
 
     if (cart.length === 0) {
 
@@ -461,17 +547,6 @@ document.addEventListener("keydown", event => {
     }
 });
 
-document.getElementById("clear-cart")
-    .addEventListener("click", () => {
-
-        if (cart.length &&
-            confirm("Clear your entire selection?")) {
-            clearCart();
-        }
-
-    });
-
-
 // ==========================
 // 10. TOAST NOTIFICATIONS
 // ==========================
@@ -493,31 +568,383 @@ function showToast(message) {
 }
 
 
+
+
 // ==========================
-// 11. TEMPORARY CONFIRMATION
+// 11. SUBMIT ORDER TO BACKEND
 // ==========================
+
+let isSubmittingOrder = false;
+
+// ========================================
+// PENDING ORDER REQUEST STORAGE
+// ========================================
+
+const PENDING_ORDER_KEY = "xingPendingOrder";
+
+
+function getPendingOrder() {
+
+    const raw = sessionStorage.getItem(
+        PENDING_ORDER_KEY
+    );
+
+    return raw ? JSON.parse(raw) : null;
+
+}
+
+
+function savePendingOrder(order) {
+
+    sessionStorage.setItem(
+
+        PENDING_ORDER_KEY,
+
+        JSON.stringify(order)
+
+    );
+
+}
+
+
+function clearPendingOrder() {
+
+    sessionStorage.removeItem(
+        PENDING_ORDER_KEY
+    );
+
+}
+
+
+function createOrderItemsSnapshot() {
+
+    return cart.map(item => ({
+
+        id: item.id,
+
+        quantity: item.quantity,
+
+        ...(item.soups
+            ? { soups: [...item.soups] }
+            : {})
+
+    }));
+
+}
+
+
+function createPendingOrder(sessionId) {
+
+    const pendingOrder = {
+
+        expectedSessionId: sessionId,
+
+        idempotencyKey: crypto.randomUUID(),
+
+        items: createOrderItemsSnapshot()
+
+    };
+
+    savePendingOrder(pendingOrder);
+
+    return pendingOrder;
+
+}
+
+
+// ========================================
+// SUBMIT ORDER WITH DUPLICATE PROTECTION
+// ========================================
 
 document.getElementById("submit-order")
-    .addEventListener("click", () => {
+    .addEventListener("click", async () => {
 
-        if (!getDiningSession()) {
-
-            closeCart();
-
-            document.getElementById(
-                "menu-table-dialog"
-            ).showModal();
-
+        if (isSubmittingOrder) {
             return;
         }
 
-        showToast(
-            "Selection saved. Order submission " +
-            "will be connected on Day 4."
-        );
+        const submitButton =
+            document.getElementById("submit-order");
+
+        isSubmittingOrder = true;
+
+        submitButton.disabled = true;
+
+        submitButton.textContent = "Submitting...";
+
+        let pendingOrder = null;
+
+        try {
+
+            // 1. Verify current dining session
+
+            const previousSession =
+                getDiningSession();
+
+            const session =
+                await refreshDiningSession();
+
+            if (
+                previousSession &&
+                previousSession.id !== session?.id
+            ) {
+
+                clearPendingOrder();
+
+                clearCart();
+
+                renderTableInfo();
+
+                showToast(
+                    "Your dining session has changed."
+                );
+
+                return;
+
+            }
+
+            if (!session) {
+
+                closeCart();
+
+                await openMenuTableDialog();
+
+                return;
+
+            }
+
+
+            // 2. Retrieve unfinished order request
+
+            pendingOrder = getPendingOrder();
+
+
+            // Never reuse a request from
+            // another dining session
+
+            if (
+                pendingOrder &&
+                pendingOrder.expectedSessionId !== session.id
+            ) {
+
+                clearPendingOrder();
+
+                pendingOrder = null;
+
+            }
+
+
+            // 3. Create a new order request
+            // only if no pending request exists
+
+            if (!pendingOrder) {
+
+                if (cart.length === 0) {
+
+                    showToast("Your cart is empty.");
+
+                    return;
+
+                }
+
+                pendingOrder =
+                    createPendingOrder(session.id);
+
+            } else {
+
+                // A previous request may already
+                // have reached the server
+
+                const proceed = confirm(
+
+                    "A previous order request has not " +
+                    "been confirmed. Retry that original " +
+                    "order safely?"
+
+                );
+
+                if (!proceed) {
+                    return;
+                }
+
+            }
+
+
+            // 4. Submit or retry the same request
+
+            const order = await apiRequest(
+
+                "/api/orders",
+
+                {
+
+                    method: "POST",
+
+                    body: JSON.stringify(pendingOrder)
+
+                }
+
+            );
+
+
+            // 5. Check whether cart contents
+            // changed since the original request
+
+            const cartUnchanged =
+
+                JSON.stringify(
+                    createOrderItemsSnapshot()
+                ) ===
+
+                JSON.stringify(
+                    pendingOrder.items
+                );
+
+
+            // 6. Remove confirmed pending request
+
+            clearPendingOrder();
+
+
+            // Only clear the cart if it still
+            // matches the confirmed order
+
+            if (cartUnchanged) {
+
+                clearCart();
+
+            }
+
+
+            // 7. Display successful confirmation
+
+            closeCart();
+
+            if (!cartUnchanged) {
+
+                showToast(
+                    `Order #${order.orderId} confirmed. ` +
+                    "Your changed cart has been preserved."
+                );
+
+            } else if (order.duplicate) {
+
+                showToast(
+                    `Order #${order.orderId} ` +
+                    "was already submitted successfully."
+                );
+
+            } else {
+
+                showToast(
+                    `Order #${order.orderId} ` +
+                    "submitted successfully!"
+                );
+
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+
+            // Definitive validation rejection:
+            // allow the customer to correct the order
+
+            if (
+                pendingOrder &&
+                error.status === 400
+            ) {
+
+                clearPendingOrder();
+
+                showToast(
+                    error.message ||
+                    "Please check your order."
+                );
+
+            } else {
+
+                // Preserve the pending key when
+                // the result may be uncertain
+
+                showToast(
+
+                    pendingOrder
+
+                        ? (
+                            error.message +
+                            " Review Your Orders or retry " +
+                            "the original submission."
+                        )
+
+                        : (
+                            error.message ||
+                            "Unable to submit your order."
+                        )
+
+                );
+
+            }
+
+        } finally {
+
+            isSubmittingOrder = false;
+
+            let hasPendingOrder = false;
+
+            try {
+
+                hasPendingOrder =
+                    Boolean(getPendingOrder());
+
+            } catch (error) {
+
+                console.error(error);
+
+            }
+
+            submitButton.disabled =
+
+                cart.length === 0 &&
+                !hasPendingOrder;
+
+            submitButton.textContent =
+
+                hasPendingOrder
+
+                    ? "Retry Order"
+
+                    : "Confirm Selection";
+
+        }
 
     });
 
+function hasPendingOrderRequest() {
 
-// INITIAL CART RENDER
-renderCart();
+    try {
+
+        const pending = getPendingOrder();
+
+        const session = getDiningSession();
+
+        return Boolean(
+
+            pending &&
+            session &&
+            pending.expectedSessionId === session.id
+
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        return false;
+
+    }
+
+}
+
+

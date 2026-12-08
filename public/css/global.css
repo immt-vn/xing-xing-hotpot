@@ -198,3 +198,123 @@ h3 {
     }
 
 }
+
+/* ========================================
+   SECURE TABLE ACCESS
+   ======================================== */
+
+.table-access-field {
+    margin: 22px 0;
+}
+
+.table-access-field label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.access-code-input {
+    width: 100%;
+    padding: 16px 12px;
+
+    border: 1px solid #b49a6a;
+    border-radius: 2px;
+
+    background: #fffbf4;
+    color: #781f26;
+
+    font-family: "Jost", sans-serif;
+    font-size: 26px;
+
+    font-weight: 500;
+    letter-spacing: 10px;
+    text-align: center;
+
+    outline: none;
+
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.access-code-input::placeholder {
+    color: #b9a995;
+}
+
+.access-code-input:focus {
+    border-color: #781f26;
+    box-shadow: 0 0 0 3px
+        rgba(120, 31, 38, 0.08);
+}
+
+.access-code-help {
+    display: block;
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    opacity: 0.8;
+}
+
+.access-code-error {
+    color: #a34242;
+    background: #f9e7e3;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 12px 0;
+}
+
+.access-code-error[hidden] {
+    display: none !important;
+}
+
+.access-code-input[aria-invalid="true"] {
+    border-color: #a34242;
+}
+/* ========================================
+   QR TABLE SELECTION
+   ======================================== */
+
+#table-number:disabled {
+
+    opacity: 1;
+
+    cursor: not-allowed;
+
+    background-color: #eee5d7;
+
+    color: #781f26;
+
+    border-color: #b49a6a;
+
+    font-weight: 500;
+
+}
+/* ========================================
+   QR TABLE SELECTION
+   ======================================== */
+
+#table-number:disabled {
+
+    opacity: 1;
+
+    cursor: not-allowed;
+
+    background-color: #eee5d7;
+
+    color: #781f26;
+
+    border-color: #b49a6a;
+
+    font-weight: 500;
+
+}
+
+.access-code-input:disabled {
+
+    opacity: 0.6;
+
+    cursor: not-allowed;
+
+}

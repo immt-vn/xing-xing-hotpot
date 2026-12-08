@@ -1,0 +1,635 @@
+
+
+:root {
+    --burgundy: #781f26;
+    --dark: #501318;
+    --gold: #b49a6a;
+    --light-gold: #dec39b;
+    --ivory: #f5f0e6;
+    --paper: #fffbf4;
+    --text: #493329;
+    --muted: #857465;
+    --border: #ded0b8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Jost", sans-serif;
+    color: var(--text);
+    background: var(--ivory);
+}
+
+button,
+input {
+    font: inherit;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.login-layout {
+    display: grid;
+    grid-template-columns: 46% 54%;
+    min-height: 100vh;
+}
+
+
+/* BRAND PANEL */
+
+.brand-panel {
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 60px;
+    text-align: center;
+
+    background:
+        radial-gradient(
+            ellipse at 30% 20%,
+            #96383f 0%,
+            transparent 65%
+        ),
+        linear-gradient(
+            145deg,
+            #781f26,
+            #3e1015
+        );
+
+    color: var(--light-gold);
+}
+
+.brand-decoration {
+    position: absolute;
+    width: 650px;
+    height: 650px;
+
+    border: 1px solid #dec39b22;
+    border-radius: 50%;
+
+    top: -300px;
+    left: -300px;
+
+    box-shadow:
+        0 0 0 35px #dec39b09,
+        0 0 0 70px #dec39b09,
+        0 0 0 105px #dec39b09,
+        0 0 0 140px #dec39b09;
+}
+
+.brand-content {
+    position: relative;
+    max-width: 480px;
+    animation: fadeIn 0.8s ease both;
+}
+
+.chinese-logo {
+    font-family: "Noto Serif SC", serif;
+    font-size: 76px;
+    letter-spacing: 10px;
+}
+
+.brand-content h1 {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 48px;
+    letter-spacing: 9px;
+    font-weight: 500;
+    color: white;
+    margin: 18px 0 8px;
+}
+
+.brand-subtitle {
+    font-size: 10px;
+    letter-spacing: 4px;
+}
+
+.brand-divider {
+    margin: 40px auto;
+    font-size: 25px;
+}
+
+.brand-content h2 {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 40px;
+    line-height: 1.2;
+    font-weight: 400;
+}
+
+.brand-content p {
+    line-height: 1.8;
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.brand-footer {
+    position: absolute;
+    bottom: 35px;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+
+/* LOGIN PANEL */
+
+.login-panel {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 70px 12%;
+}
+
+.login-content {
+    width: 100%;
+    max-width: 430px;
+    animation: fadeIn 0.7s ease both;
+}
+
+.eyebrow {
+    color: #997b49;
+    letter-spacing: 3px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.login-content h2 {
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 500;
+    font-size: clamp(44px, 5vw, 65px);
+    color: var(--burgundy);
+    margin: 15px 0;
+}
+
+.login-description {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 35px;
+}
+
+.form-field {
+    margin-bottom: 24px;
+}
+
+.form-field label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.form-field input {
+    width: 100%;
+    padding: 16px 15px;
+    color: var(--text);
+
+    background: var(--paper);
+    border: 1px solid var(--border);
+
+    font-size: 14px;
+    outline: none;
+
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.form-field input:focus {
+    border-color: var(--burgundy);
+    box-shadow: 0 0 0 3px #781f260b;
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 70px;
+}
+
+.toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+
+    padding: 5px;
+    border: none;
+    background: transparent;
+    color: #997b49;
+
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.login-button {
+    width: 100%;
+    padding: 17px 20px;
+
+    background: var(--burgundy);
+    border: 1px solid var(--burgundy);
+
+    color: white;
+    font-size: 14px;
+    letter-spacing: 1px;
+    cursor: pointer;
+
+    transition: 0.25s ease;
+}
+
+.login-button:hover:not(:disabled) {
+    background: var(--dark);
+}
+
+.login-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.login-error {
+    color: #a34242;
+    background: #f9e7e3;
+    border-left: 3px solid #a34242;
+
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.login-notice {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 22px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.login-notice svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.customer-link {
+    display: block;
+    text-align: center;
+
+    margin-top: 35px;
+    padding-top: 24px;
+
+    border-top: 1px solid var(--border);
+
+    text-decoration: none;
+    color: #997b49;
+    font-size: 12px;
+}
+
+.customer-link:hover {
+    color: var(--burgundy);
+}
+
+.login-footer {
+    position: absolute;
+    bottom: 25px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+
+    .login-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .brand-panel {
+        padding: 40px 20px;
+    }
+
+    .chinese-logo {
+        font-size: 42px;
+    }
+
+    .brand-content h1 {
+        font-size: 30px;
+    }
+
+    .brand-content h2,
+    .brand-content p,
+    .brand-divider,
+    .brand-footer {
+        display: none;
+    }
+
+    .login-panel {
+        padding: 50px 7% 80px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}
+
+.login-layout {
+    grid-template-columns: 50% 50%;
+}
+
+.brand-panel {
+
+    position: relative;
+    isolation: isolate;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    min-height: 100vh;
+    padding: 45px 50px;
+
+    text-align: left;
+    overflow: hidden;
+
+    background-color: #501318;
+
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(35, 8, 12, 0.80) 0%,
+            rgba(45, 10, 15, 0.12) 30%,
+            rgba(45, 10, 15, 0.20) 48%,
+            rgba(40, 8, 12, 0.85) 78%,
+            rgba(35, 8, 12, 0.98) 100%
+        ),
+        url("/assets/images/staff/staff-team.webp");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+}
+
+
+/* TOP BRAND LOGO */
+
+.brand-top {
+
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    position: relative;
+    z-index: 2;
+
+}
+
+.brand-top .chinese-logo {
+
+    font-family: "Noto Serif SC", serif;
+    color: #dec39b;
+    font-size: 42px;
+    letter-spacing: 3px;
+
+}
+
+.brand-name h1 {
+
+    font-family: "Cormorant Garamond", serif;
+
+    color: #fff8ec;
+    font-weight: 500;
+    font-size: 28px;
+    letter-spacing: 5px;
+
+    margin: 0;
+
+}
+
+.brand-name span {
+
+    color: #dec39b;
+    font-size: 9px;
+    letter-spacing: 2px;
+
+}
+
+
+/* BOTTOM EDITORIAL TEXT */
+
+.brand-content {
+
+    position: relative;
+
+    max-width: 540px;
+
+    margin-top: auto;
+    margin-bottom: 45px;
+
+    z-index: 2;
+
+    animation: brandReveal 1s ease both;
+
+}
+
+.brand-eyebrow {
+
+    color: #dec39b;
+
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: 500;
+
+}
+
+.brand-content h2 {
+
+    display: block;
+
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(38px, 4vw, 62px);
+    font-weight: 500;
+
+    line-height: 1.08;
+    letter-spacing: -1px;
+
+    color: #fff8ec;
+
+    margin: 22px 0;
+
+}
+
+.brand-line {
+
+    width: 65px;
+    height: 1px;
+
+    background: #dec39b;
+
+    margin: 24px 0;
+
+}
+
+.brand-content p {
+
+    display: block;
+
+    font-family: "Jost", sans-serif;
+    font-size: 15px;
+
+    line-height: 1.8;
+    color: #e6d3bb;
+
+}
+
+
+/* BOTTOM FOOTER */
+
+.brand-footer {
+
+    position: relative;
+    bottom: auto;
+
+    width: 100%;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+
+    padding-top: 22px;
+
+    border-top: 1px solid #dec39b44;
+
+    color: #dec39b;
+
+    font-size: 9px;
+    letter-spacing: 2px;
+
+}
+
+
+/* ENTRANCE ANIMATION */
+
+@keyframes brandReveal {
+
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* TABLET AND MOBILE */
+
+@media (max-width: 850px) {
+
+    .login-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .brand-panel {
+
+        min-height: 420px;
+        padding: 30px;
+
+        background-position: center 35%;
+
+    }
+
+    .brand-content {
+
+        margin-top: auto;
+        margin-bottom: 20px;
+
+    }
+
+    .brand-content h2 {
+        font-size: 36px;
+    }
+
+    .brand-content p {
+        font-size: 13px;
+    }
+
+    .brand-footer {
+        display: none;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .brand-panel {
+
+        min-height: 350px;
+        padding: 25px;
+
+    }
+
+    .brand-top .chinese-logo {
+        font-size: 30px;
+    }
+
+    .brand-name h1 {
+        font-size: 23px;
+    }
+
+    .brand-content h2 {
+        font-size: 30px;
+    }
+
+    .brand-eyebrow {
+        font-size: 9px;
+        letter-spacing: 2px;
+    }
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .brand-content {
+        animation: none;
+    }
+
+}
