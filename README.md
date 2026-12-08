@@ -54,7 +54,7 @@ Use Filess for MySQL and Render for the Express app:
    DB_USER=<Filess-username>
    DB_PASSWORD=<Filess-password>
    DB_NAME=<Filess-database-name>
-   DB_CONNECTION_LIMIT=4
+   DB_CONNECTION_LIMIT=2
    DB_SSL=true
    TABLE_ACCESS_SECRET=<generate-a-unique-64-character-hex-secret>
    RESTAURANT_BASE_URL=https://<your-render-service>.onrender.com
@@ -62,12 +62,13 @@ Use Filess for MySQL and Render for the Express app:
 
    Generate the table-access secret locally with
    `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
-   and enter it directly in Render. The four-connection pool leaves one of
-   Filess Free's five connections available for Workbench. Render provides
+   and enter it directly in Render. The two-connection pool leaves room for
+   Workbench and for another app instance during a deployment. Render provides
    `PORT`; do not set it manually. After the first deploy, set
    `RESTAURANT_BASE_URL` to the exact HTTPS URL Render assigned to the service.
-   Keep the app to one running instance on Filess Free; the connection limit
-   applies across all instances.
+   The connection limit applies across all app instances and database clients.
+   If a deploy still hits Filess's five-connection limit, disconnect MySQL
+   Workbench and stop local app processes that use the same database, then retry.
 
 Keep production credentials in provider environment variables, not in `.env`
 files committed to GitHub. Render's Free web services may sleep when idle, and
