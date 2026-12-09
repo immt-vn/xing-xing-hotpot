@@ -435,6 +435,25 @@
     background: rgb(255 255 255 / 4%);
 }
 
+@media (hover: hover) {
+    .sauce-recipe:hover {
+        border-color: var(--gold);
+        background: rgb(212 180 124 / 10%);
+        box-shadow: 0 8px 20px rgb(0 0 0 / 18%);
+    }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .sauce-recipe {
+        transition: transform .2s ease, border-color .2s ease,
+            background-color .2s ease, box-shadow .2s ease;
+    }
+
+    .sauce-recipe:hover {
+        transform: translateY(-3px);
+    }
+}
+
 .sauce-recipe span {
     color: var(--gold);
     font-size: 10px;
