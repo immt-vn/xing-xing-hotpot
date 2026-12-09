@@ -2,8 +2,7 @@
 :root{--ink:#1a0d0b;--lacquer:#6e1612;--gold:#e3ad45;--paper:#f3e6d0}
 *{box-sizing:border-box;margin:0}
 body{background:var(--ink);color:var(--paper);font-family:'DM Sans',system-ui,sans-serif}
-.xx-track{height:800vh;position:relative}
-.xx-stage{position:sticky;top:0;height:100vh;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#4a100d,#1a0d0b 75%)}
+.xx-stage{position:relative;height:100vh;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#4a100d,#1a0d0b 75%)}
 .xx-scene{position:absolute;inset:0;width:100%;height:100%;--boil:.35}
 .xx-bar{position:absolute;top:0;left:0;height:3px;width:100%;background:var(--gold);transform-origin:left;transform:scaleX(0);z-index:3}
 .xx-intro{position:absolute;top:11vh;left:0;right:0;text-align:center;z-index:2;pointer-events:none;text-shadow:0 2px 24px #000}
@@ -24,36 +23,26 @@ body{background:var(--ink);color:var(--paper);font-family:'DM Sans',system-ui,sa
 
 .xx-intro p::before,.xx-intro p::after{content:'';display:inline-block;width:36px;height:1px;background:var(--gold);vertical-align:middle;margin:0 .8rem;opacity:.7}
 .xx-vig{position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(10,4,3,.6) 100%)}
-.xx-cue{position:absolute;bottom:4vh;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:.5rem;color:var(--gold);font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;pointer-events:none}
-.xx-cue i{display:block;width:1px;height:34px;background:linear-gradient(var(--gold),transparent);transform-origin:top;animation:xxcue 1.8s ease-in-out infinite}
-@keyframes xxcue{0%{transform:scaleY(0);opacity:1}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
-.xx-dots{position:absolute;right:2.2vw;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:3}
-.xx-dots b{width:7px;height:7px;border-radius:50%;background:rgba(243,230,208,.25);transition:all .35s;cursor:pointer}
-.xx-dots b:hover{background:rgba(243,230,208,.6)}
-.xx-dots b.done{background:rgba(227,173,69,.6)}
-.xx-dots b.on{background:var(--gold);transform:scale(1.55);box-shadow:0 0 10px var(--gold)}
 .xx-cap{border:1px solid rgba(227,173,69,.35);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:1.2rem 1.3rem 1.2rem;width:min(380px,92vw)}
 .xx-cap small{letter-spacing:.18em;text-transform:uppercase;font-size:.7rem}
 .xx-meter{position:absolute;left:1.3rem;right:1.3rem;top:0;height:2px;background:rgba(243,230,208,.12);overflow:hidden;border-radius:2px}
 .xx-meter i{display:block;height:100%;width:0;background:var(--gold)}
 .xx-steam path:nth-child(4){animation-delay:.7s}.xx-steam path:nth-child(5){animation-delay:2.3s}
-@media(max-width:640px){.xx-dots{display:none}}
 @media(prefers-reduced-motion:reduce){.xx-b,.xx-steam path{animation:none}}
 
 /* Cinematic guide refinements */
-.xx-track{height:920vh}.xx-stage{height:100vh;height:100svh;isolation:isolate}
+.xx-stage{height:100vh;height:100svh;isolation:isolate}
 .xx-intro{top:8vh}.xx-intro h1{letter-spacing:-.045em}.xx-intro p{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
 .xx-cap{bottom:4vh;left:3vw;background:linear-gradient(140deg,rgba(46,17,13,.96),rgba(22,10,8,.91));border-radius:4px 22px 4px 22px;max-width:340px;pointer-events:none}
 .xx-cap h2{font-size:clamp(1.25rem,2vw,1.8rem)}.xx-cap p{font-size:.9rem}.xx-cap.swap h2,.xx-cap.swap p{animation:xxin .35s cubic-bezier(.2,.7,.2,1) both}
 .xx-brand{position:absolute;top:24px;left:3vw;z-index:4;color:var(--gold);font:600 14px 'Noto Serif SC',Georgia,serif;letter-spacing:.2em;pointer-events:none}
 .xx-chapter{position:absolute;top:26px;right:3vw;z-index:4;color:var(--paper);font-size:11px;letter-spacing:.18em;text-transform:uppercase;pointer-events:none}
-.xx-dots{gap:4px}.xx-dots button{width:24px;height:20px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}.xx-dots button::after{content:'';width:6px;height:6px;border-radius:50%;background:#f3e6d04a;transition:transform .25s,background .25s}.xx-dots button.done::after{background:#e3ad4588}.xx-dots button.on::after{background:var(--gold);transform:scale(1.7);box-shadow:0 0 9px var(--gold)}
-.xx-controls{position:absolute;right:3vw;bottom:4vh;z-index:4;display:flex;gap:8px;align-items:center}.xx-controls button{background:#24100ee8;color:var(--paper);border:1px solid #e3ad4566;border-radius:30px;padding:10px 14px;font:500 12px 'DM Sans',sans-serif;cursor:pointer}.xx-controls button:disabled{opacity:.35;cursor:default}.xx-controls button:focus-visible,.xx-dots button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.xx-controls button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
-.xx-track:not(.is-visible) .xx-b,.xx-track:not(.is-visible) .xx-steam path,.xx-track:not(.is-visible) .xx-cue i{animation-play-state:paused}
-@media(max-width:640px){.xx-track{height:700vh}.xx-intro{top:13vh}.xx-brand,.xx-chapter{top:18px;font-size:10px}.xx-cap{left:4vw;bottom:80px;width:92vw;max-width:none;padding:12px 15px}.xx-cap p{font-size:.84rem}.xx-controls{bottom:18px;right:4vw;gap:4px}.xx-controls button{padding:9px 10px;font-size:11px}.xx-cue{bottom:80px}.xx-scene{top:-9%;height:100%}}
-@media(prefers-reduced-motion:reduce){.xx-cap,.xx-dots button::after{transition:none}.xx-cap.swap h2,.xx-cap.swap p,.xx-cue i{animation:none}}
+@media(max-width:640px){.xx-intro{top:13vh}.xx-brand,.xx-chapter{top:18px;font-size:10px}.xx-cap{left:4vw;bottom:80px;width:92vw;max-width:none;padding:12px 15px}.xx-cap p{font-size:.84rem}.xx-scene{top:-9%;height:100%}}
 
-/* When embedded, the parent page supplies the scroll timeline. */
-html, body{height:100%}
-.xx-track{height:100%;height:100vh}
+.xx-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:4;display:inline-flex;align-items:center;gap:.65rem;padding:.9rem 1.6rem;border:1px solid var(--gold);border-radius:30px;background:var(--gold);color:var(--ink);box-shadow:0 4px 24px #0008;font:600 1rem "DM Sans",system-ui,sans-serif;cursor:pointer}
+.xx-play:hover{background:var(--paper)}
+.xx-play:focus-visible{outline:2px solid var(--paper);outline-offset:4px}
+.xx-play[hidden]{display:none}
+.xx-stage.is-complete .xx-play{top:auto;left:auto;right:3vw;bottom:4vh;transform:none}
+.xx-stage:not(.is-playing) .xx-b,.xx-stage:not(.is-playing) .xx-steam path{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.xx-cap{transition:none}}

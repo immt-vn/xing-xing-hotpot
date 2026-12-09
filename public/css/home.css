@@ -725,13 +725,11 @@
 
 .how-to-embed {
     position: relative;
-    height: 920vh;
+    padding: 10vh 0;
     background: #1a0d0b;
 }
 
 .how-to-frame {
-    position: sticky;
-    top: 10vh;
     margin: 0 auto;
     width: 100%;
     max-width: 1440px;
@@ -754,11 +752,10 @@
 
 @media (max-width: 640px) {
     .how-to-embed {
-        height: 800vh;
+        padding: 8vh 0;
     }
 
     .how-to-frame {
-        top: 8vh;
         width: calc(100% - 24px);
         height: 84vh;
         border-radius: 12px;

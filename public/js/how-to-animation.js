@@ -124,22 +124,7 @@ const rg=mk('g',{});tops.parentNode.insertBefore(rg,tops);items.forEach(it=>it.r
 const steps=[[.035,'Sesame paste','Two spoonfuls of sesame paste are the base. Loosen it with a splash of warm water.'],[.18,'Soy sauce','A spoonful of light soy for salt, a few drops of black vinegar for lift.'],[.27,'Garlic','Minced fresh garlic. Do not be shy.'],[.35,'Scallion','Chopped scallion for sweetness and crunch.'],[.42,'Cilantro','Torn cilantro. Leave it out if it is not for you.'],[.48,'Chopped chilies','Add just a small amount of chopped fresh chilies for a gentle kick and a little brightness, then finish with toasted sesame.'],[.56,'Stir','Stir until the sauce turns glossy and loose. Taste, then adjust.'],[.66,'Wait for a rolling boil','The broth must bubble hard before anything goes in.'],[.70,'Pick one slice','Cook one slice at a time so the broth stays hot.'],[.78,'Swish','Swish thin beef in the boiling broth until safely cooked through. Cooking time varies with thickness.'],[.88,'Dip','Coat it lightly. Do not drown it, so you still taste the meat.'],[.94,'Eat','Eat it while it is hot, then repeat. Vegetables and tofu go in after the meat.']];
 const cap=$('cap'),cn=$('cn'),ct=$('ct'),cp=$('cp'),playButton=$('play');let cur=-2;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const track=$('how-to'),stage=track.querySelector('.xx-stage');
-const distance=()=>Math.max(1,track.offsetHeight-stage.offsetHeight);
-const embedded=window.parent!==window;
-const hostTrack=embedded?parent.document.getElementById('how-to'):null;
-function go(p){
- if(playing)setPlaying(false);
- if(embedded){
-  parent.postMessage({type:'xing-how-to-go',progress:cl(p)},location.origin);
- }else{
-  scrollTo({top:track.getBoundingClientRect().top+scrollY+cl(p)*distance(),behavior:reduced.matches?'instant':'smooth'});
- }
-}
-const dots=steps.map((q,k)=>{const b=document.createElement('button');b.type='button';b.title=q[1];b.setAttribute('aria-label',`Step ${k+1}: ${q[1]}`);b.onclick=()=>go(q[0]+.012);$('dots').appendChild(b);return b});
-$('prev').onclick=()=>go(cur<=0?0:steps[cur-1][0]+.012);
-$('next').onclick=()=>go(cur>=steps.length-1?1:steps[cur+1][0]+.012);
-$('replay').onclick=()=>go(0);
+const stage=$('stage');
 const camW=[[0,400,285,.82],[.025,400,285,.82],[.085,595,246,1.58],[.66,595,246,1.58],[.68,540,300,1.34],[.72,462,416,1.22],[.76,444,446,1.26],[.81,330,340,1.34],[.86,230,252,1.42],[.895,340,258,1.34],[.925,520,258,1.3],[.955,595,255,1.42],[1,400,285,.82]];
 const chW=[[0,900,650,40,10],[.5,900,650,40,10],[.56,595,255,39,4],[.66,595,255,39,4],[.69,510,360,36,10],[.715,480,461.5,22,8],[.735,480,461.5,22,3],[.75,430,340,36,3],[.79,255,278,36,3],[.83,176,260,36,3],[.88,154,254,36,3],[.91,280,256,37,3],[.935,540,255,38,3],[.955,588,253,39,3],[.98,570,500,43,3],[1,560,700,47,3]];
 const bar=$('bar'),svg=$('svg'),cam=$('cam');
@@ -149,7 +134,8 @@ for(let i=0;i<5;i++)dr.push(mk('ellipse',{rx:2,ry:3.2,opacity:0},fx));
 
 const EV=[.165,.31,.375,.445,.515];
 const sdr=[];for(let q=0;q<8;q++)sdr.push(mk('ellipse',{rx:1.1,ry:1.7,fill:'#3b1c0c',stroke:'rgba(255,220,170,.5)','stroke-width':.25,opacity:0},$('soyDrops')));
-function draw(p){const T=reduced.matches?0:performance.now()/1000;
+const PLAYBACK_DURATION=24000;
+function draw(p){const T=reduced.matches?0:p*PLAYBACK_DURATION/1000;
  const [cx,cy,s]=path(camW,p);cam.setAttribute('transform',`translate(400 260) scale(${s}) translate(${-cx} ${-cy})`);
  bar.style.transform=`scaleX(${p})`;$('glow').setAttribute('opacity',(.58+.05*Math.sin(T*1.8)+.2*seg(p,.6,.68)).toFixed(3));$('intro').style.opacity=1-seg(p,.02,.07);
  svg.style.setProperty('--boil',.35+.65*ez(seg(p,.6,.68)));$('steam').style.opacity=.3+.7*ez(seg(p,.6,.68));
@@ -169,7 +155,7 @@ function draw(p){const T=reduced.matches?0:performance.now()/1000;
   pl.setAttribute('rx',6+36*pg);pl.setAttribute('ry',5.5+34*pg);pl.setAttribute('opacity',.92*pv);
   sdr.forEach((d,q)=>{const k=(T*2.4+q/sdr.length)%1,dir=q%2?1:-1,sp=6+(q*7%11);d.setAttribute('cx',dir*k*sp);d.setAttribute('cy',2-Math.sin(k*Math.PI)*(7+q%3*3));d.setAttribute('opacity',sk>.1?.85*(1-k):0)})}
  $('sgr').setAttribute('opacity',.7*ez(seg(p,.14,.26)));
- // Scroll-reversible falling arcs and continuous stirring flow.
+ // Falling arcs and continuous stirring flow.
  for(const it of items){
   const u=seg(p,it.a,it.b), land=ez(seg(p,it.b,it.b+.022)), fade=ez(seg(u,0,.16));
   const fall=1-ez(u), dx=it.dx*fall, h=222*fall;
@@ -214,56 +200,44 @@ function draw(p){const T=reduced.matches?0:performance.now()/1000;
  const dp=seg(p,.91,.955);if(dp>0&&dp<1){const k=(dp*1.5)%1;r2.setAttribute('cx',595);r2.setAttribute('cy',255);r2.setAttribute('rx',6+20*k);r2.setAttribute('ry',6+20*k);r2.setAttribute('opacity',.85*(1-k))}else r2.setAttribute('opacity',0);
  // caption
  let i=-1;steps.forEach((q,k)=>{if(p>=q[0])i=k});
- $('cue').style.opacity=1-seg(p,.01,.05);
  {const a0=i<0?0:steps[i][0],a1=i<0||i>=steps.length-1?1:steps[i+1][0];$('cm').style.width=(i<0?0:100*seg(p,a0,a1))+'%'}
- if(i!==cur){cur=i;dots.forEach((d,k)=>{d.className=k===i?'on':k<i?'done':'';if(k===i)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current')});$('prev').disabled=i<0;$('next').textContent=i===steps.length-1?'Finish →':'Next →';$('chapter').textContent=i<0?'The hotpot ritual':i<7?'01 / Make your sauce':i<10?'02 / Cook your beef':'03 / Dip & enjoy';if(i<0)cap.classList.remove('on');else{cn.textContent=`Step ${i+1} of ${steps.length}`;ct.textContent=steps[i][1];cp.textContent=steps[i][2];cap.classList.add('on');cap.classList.remove('swap');if(!reduced.matches)for(const el of [ct,cp]){el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:330,easing:'ease-out'})}}}
+ if(i!==cur){cur=i;$('chapter').textContent=i<0?'The hotpot ritual':i<7?'01 / Make your sauce':i<10?'02 / Cook your beef':'03 / Dip & enjoy';if(i<0)cap.classList.remove('on');else{cn.textContent=`Step ${i+1} of ${steps.length}`;ct.textContent=steps[i][1];cp.textContent=steps[i][2];cap.classList.add('on');cap.classList.remove('swap');if(!reduced.matches)for(const el of [ct,cp]){el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:330,easing:'ease-out'})}}}
 }
-// Render the latest scroll position once per frame to keep motion scroll-synchronized.
-const AUTOPLAY_DURATION=24000;
-let target=0,shown=0,raf=0,visible=false,lastDrawn=-1,playing=false,lastPlaybackTime=0;
-function read(){
- const progress=hostTrack
-  ?-hostTrack.getBoundingClientRect().top/Math.max(1,hostTrack.offsetHeight-(parent.document.documentElement.clientHeight||parent.innerHeight))
-  :-track.getBoundingClientRect().top/distance();
- target=cl(progress);
- if(reduced.matches){shown=target;draw(shown);lastDrawn=shown}else start()
-}
-function start(){if(!raf&&visible&&!document.hidden)raf=requestAnimationFrame(loop)}
-function setPlaying(value){
- playing=value;
- lastPlaybackTime=0;
- playButton.textContent=playing?'Pause':'Play';
- playButton.setAttribute('aria-pressed',String(playing));
- if(playing)start();
-}
-function onScroll(){if(playing)setPlaying(false);read()}
-function loop(now){
- raf=0;
- if(playing){
-  if(lastPlaybackTime)target=cl(target+(now-lastPlaybackTime)/AUTOPLAY_DURATION);
-  lastPlaybackTime=now;
-  if(target>=1)setPlaying(false);
+let startedAt;
+let renderedProgress;
+
+function advance(now){
+ if(startedAt===undefined)startedAt=now;
+ const progress=cl((now-startedAt)/PLAYBACK_DURATION);
+ // Show one still per step when reduced motion is enabled.
+ const sceneProgress=reduced.matches&&progress<1
+  ?steps.findLast(([start])=>start<=progress)?.[0]??0
+  :progress;
+ if(sceneProgress!==renderedProgress){
+  draw(sceneProgress);
+  renderedProgress=sceneProgress;
  }
- shown=target;
- if(Math.abs(target-lastDrawn)>0.00001){draw(shown);lastDrawn=shown}
- if(playing)start();
+ if(progress<1){
+  requestAnimationFrame(advance);
+  return;
+ }
+ stage.classList.remove("is-playing");
+ stage.classList.add("is-complete");
+ $("play-label").textContent="Replay";
+ playButton.hidden=false;
+ if(document.activeElement===stage)playButton.focus({preventScroll:true});
 }
-function stop(){if(raf)cancelAnimationFrame(raf);raf=0}
-read();shown=target;draw(shown);lastDrawn=shown;
-if(hostTrack){
- parent.addEventListener('scroll',onScroll,{passive:true});
- parent.addEventListener('resize',()=>{if(!playing)read()},{passive:true});
- parent.document.addEventListener('scroll',onScroll,{passive:true,capture:true});
-}else{
- addEventListener('scroll',onScroll,{passive:true});
- addEventListener('resize',read,{passive:true});
-}
-playButton.addEventListener('click',()=>{
- if(playing){setPlaying(false);return}
- if(target>=1)target=0;
- setPlaying(true);
+
+playButton.addEventListener("click",()=>{
+ if(playButton.hidden)return;
+ startedAt=undefined;
+ renderedProgress=0;
+ draw(0);
+ stage.classList.remove("is-complete");
+ stage.classList.add("is-playing");
+ stage.focus({preventScroll:true});
+ playButton.hidden=true;
+ requestAnimationFrame(advance);
 });
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;track.classList.toggle('is-visible',visible);if(visible){read();start()}else stop()}).observe(track);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(playing){lastPlaybackTime=0;start()}else{read();start()}});
-reduced.addEventListener('change',()=>{stop();playButton.disabled=reduced.matches;if(playing)setPlaying(false);read();start()});
-playButton.disabled=reduced.matches;
+
+draw(0);

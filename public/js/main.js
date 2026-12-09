@@ -359,36 +359,6 @@ tableDialog.addEventListener("cancel", event => {
 
 });
 
-const howToEmbed =
-    document.getElementById("how-to");
-
-window.addEventListener("message", event => {
-    if (event.origin !== window.location.origin) {
-        return;
-    }
-
-    if (event.data?.type === "xing-how-to-go") {
-        const rect = howToEmbed.getBoundingClientRect();
-        const travel = Math.max(
-            1,
-            howToEmbed.offsetHeight -
-                (document.documentElement.clientHeight || window.innerHeight)
-        );
-        const progress = Math.max(
-            0,
-            Math.min(1, event.data.progress)
-        );
-
-        window.scrollTo({
-            top: window.scrollY + rect.top + progress * travel,
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                ? "instant"
-                : "smooth"
-        });
-    }
-});
-
-
 // ========================================
 // AUTOMATIC QR TABLE DETECTION
 // ========================================
