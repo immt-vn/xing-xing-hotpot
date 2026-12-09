@@ -1,4 +1,4 @@
-const { executeOrderItemQuery, isMissingOrderItemStatus } = require("../utils/order-item-schema");
+const { BILLABLE_ORDER_ITEM, ORDER_ITEM_STATUS, ORDER_ITEM_CUSTOMIZATION, resolveOrderItemStatus, ORDER_ITEM_STATUS_PATH } = require("../utils/order-item-status");
 
 const {
     notifyStaff,
@@ -211,7 +211,7 @@ router.get("/tables", async (req, res) => {
 
         await cleanupExpiredSessions();
 
-        const [rows] = await executeOrderItemQuery(pool, `
+        const [rows] = await pool.execute(`
             SELECT
 
                 rt.id,
@@ -297,7 +297,7 @@ router.get("/tables", async (req, res) => {
                     ON oi.order_id = o.id
 
                 WHERE o.status != 'cancelled'
-                    AND oi.status <> 'cancelled'
+                    AND ${BILLABLE_ORDER_ITEM}
 
                 GROUP BY o.session_id
 
@@ -1059,7 +1059,7 @@ router.get("/orders", async (req, res) => {
 
         // Retrieve the latest 100 matching orders
 
-        const [rows] = await executeOrderItemQuery(pool, `
+        const [rows] = await pool.execute(`
 
             SELECT
 
@@ -1067,13 +1067,13 @@ router.get("/orders", async (req, res) => {
 
                 oi.id AS order_item_id,
 
-                oi.status AS item_status,
+                ${ORDER_ITEM_STATUS} AS item_status,
 
                 oi.quantity,
 
                 oi.unit_price,
 
-                oi.customization_json,
+                ${ORDER_ITEM_CUSTOMIZATION} AS customization_json,
 
                 mi.name AS item_name,
 
@@ -1198,9 +1198,7 @@ router.get("/orders", async (req, res) => {
 
             }
 
-            const status = order.status === 'cancelled' ? 'cancelled'
-                : row.item_status ?? (order.status === 'served' ? 'completed' : 'pending');
-            order.canManageItems = row.item_status != null;
+            const status = resolveOrderItemStatus(order.status, row.item_status);
             const subtotal = status === 'cancelled' ? 0 : Number(row.quantity) * Number(row.unit_price);
 
             order.items.push({
@@ -1257,26 +1255,29 @@ router.get("/orders", async (req, res) => {
 // ========================================
 
 async function updateOrderItem(connection, session, order, itemId, status, reject) {
-    const [items] = await executeOrderItemQuery(connection,
-        "SELECT oi.id, oi.status AS item_status FROM order_items oi WHERE oi.order_id = ? FOR UPDATE",
+    const [items] = await connection.execute(
+        `SELECT oi.id, ${ORDER_ITEM_STATUS} AS item_status FROM order_items oi WHERE oi.order_id = ? FOR UPDATE`,
         [order.id]
     );
     const item = items.find(row => Number(row.id) === itemId);
     if (!item) reject(404, "Dish not found in this order.");
-    if (item.item_status === null) reject(503, "Dish controls require the order-item database migration.");
-    if (item.item_status === status) return;
-    if (order.status === "cancelled" || item.item_status === "cancelled") {
+    const currentStatus = resolveOrderItemStatus(order.status, item.item_status);
+    if (currentStatus === status) return;
+    if (currentStatus === "cancelled") {
         reject(409, "This dish has already been cancelled.");
     }
     if (status === "cancelled") {
         await requireUnpaidActiveOrder(connection, session, reject);
     }
 
-    await connection.execute("UPDATE order_items SET status = ? WHERE id = ?", [status, itemId]);
+    await connection.execute(
+        "UPDATE order_items SET customization_json = JSON_SET(COALESCE(customization_json, JSON_OBJECT()), ?, ?) WHERE id = ?",
+        [ORDER_ITEM_STATUS_PATH, status, itemId]
+    );
     item.item_status = status;
     const remaining = items.filter(row => row.item_status !== "cancelled");
     const orderStatus = remaining.length === 0 ? "cancelled"
-        : remaining.every(row => row.item_status === "completed") ? "served"
+        : remaining.every(row => resolveOrderItemStatus(order.status, row.item_status) === "completed") ? "served"
         : order.status;
     if (orderStatus !== order.status) {
         await connection.execute("UPDATE orders SET status = ? WHERE id = ?", [orderStatus, order.id]);
@@ -1491,15 +1492,7 @@ router.patch(["/orders/:id/status", "/orders/:id/items/:itemId/status"], async (
 
         if (newStatus === "cancelled") {
             await requireUnpaidActiveOrder(connection, session, reject);
-        } else if (newStatus === "served") {
-            try {
-                await connection.execute(
-                    "UPDATE order_items SET status = 'completed' WHERE order_id = ? AND status = 'pending'",
-                    [orderId]
-                );
-            } catch (error) {
-                if (!isMissingOrderItemStatus(error, "status")) throw error;
-            }
+
         }
 
         // Update order status
@@ -1935,7 +1928,7 @@ router.get("/payments/summary", async (req, res) => {
 
         // Outstanding bills
 
-        const [outstanding] = await executeOrderItemQuery(pool, `
+        const [outstanding] = await pool.execute(`
 
             SELECT
 
@@ -1960,7 +1953,7 @@ router.get("/payments/summary", async (req, res) => {
             WHERE ds.status = 'active'
 
                 AND o.status != 'cancelled'
-                AND oi.status <> 'cancelled'
+                AND ${BILLABLE_ORDER_ITEM}
 
         `);
 
@@ -2138,7 +2131,7 @@ router.get("/payments/outstanding", async (req, res) => {
 
     try {
 
-        const [rows] = await executeOrderItemQuery(pool, `
+        const [rows] = await pool.execute(`
 
             SELECT
 
@@ -2164,7 +2157,7 @@ router.get("/payments/outstanding", async (req, res) => {
                 ON oi.order_id = o.id
             WHERE ds.status = 'active'
                 AND o.status != 'cancelled'
-                AND oi.status <> 'cancelled'
+                AND ${BILLABLE_ORDER_ITEM}
 
             GROUP BY
                 rt.id,
@@ -2569,7 +2562,7 @@ router.get(
             // ====================================
 
             const [bestSelling] =
-                await executeOrderItemQuery(connection, `
+                await connection.execute(`
 
                     SELECT
 
@@ -2599,7 +2592,7 @@ router.get(
                         ON paid.session_id = o.session_id
 
                     WHERE o.status != 'cancelled'
-                        AND oi.status <> 'cancelled'
+                        AND ${BILLABLE_ORDER_ITEM}
 
                     GROUP BY mi.id, mi.name, mi.image
 

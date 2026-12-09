@@ -1867,7 +1867,7 @@ function createStaffOrderCard(order) {
                     <small class="order-item-status ${cancelled ? "cancelled" : completed ? "completed" : ""}">
                         ${cancelled ? "Cancelled" : completed ? "Completed" : "Pending"}
                     </small>
-                    ${order.canManageItems && !cancelled && (!completed || canCancelItem) ? `
+                    ${!cancelled && (!completed || canCancelItem) ? `
                         <div class="order-item-actions">
                             ${completed ? "" : itemAction("completed", "Mark complete")}
                             ${canCancelItem ? itemAction("cancelled", "Remove") : ""}
@@ -2089,10 +2089,7 @@ function renderStaffOrders() {
 
     }
 
-    const migrationNotice = filteredOrders.some(order => !order.canManageItems)
-        ? '<p class="empty-message">Dish controls require a database update.</p>'
-        : "";
-    container.innerHTML = migrationNotice + filteredOrders.map(createStaffOrderCard).join("");
+    container.innerHTML = filteredOrders.map(createStaffOrderCard).join("");
 
 
     // Attach order action events

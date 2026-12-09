@@ -1,4 +1,4 @@
-const { executeOrderItemQuery } = require("../utils/order-item-schema");
+const { BILLABLE_ORDER_ITEM } = require("../utils/order-item-status");
 
 const express = require("express");
 const crypto = require("crypto");
@@ -86,7 +86,7 @@ async function calculateBill(
     sessionId
 ) {
 
-    const [rows] = await executeOrderItemQuery(connection, `
+    const [rows] = await connection.execute(`
         SELECT
             COUNT(DISTINCT o.id)
                 AS total_orders,
@@ -110,7 +110,7 @@ async function calculateBill(
 
         WHERE o.session_id = ?
             AND o.status <> 'cancelled'
-            AND oi.status <> 'cancelled'
+            AND ${BILLABLE_ORDER_ITEM}
 
     `, [sessionId]);
 

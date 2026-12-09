@@ -122,7 +122,6 @@ CREATE TABLE IF NOT EXISTS order_items (
     quantity INT UNSIGNED NOT NULL,
     unit_price INT UNSIGNED NOT NULL,
     customization_json JSON,
-    status ENUM('pending', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',
 
     CHECK (quantity > 0),
 

@@ -1,4 +1,4 @@
-const { executeOrderItemQuery } = require("../utils/order-item-schema");
+const { BILLABLE_ORDER_ITEM, ORDER_ITEM_STATUS, ORDER_ITEM_CUSTOMIZATION, resolveOrderItemStatus } = require("../utils/order-item-status");
 const {
     notifyStaff
 } = require("../utils/realtime");
@@ -422,7 +422,7 @@ router.post("/", async (req, res) => {
             // Retrieve original order total
 
             const [totals] =
-                await executeOrderItemQuery(connection, `
+                await connection.execute(`
                     SELECT COALESCE(
                         SUM(quantity * unit_price),
                         0
@@ -431,7 +431,7 @@ router.post("/", async (req, res) => {
                     FROM order_items oi
 
                     WHERE order_id = ?
-                        AND oi.status <> 'cancelled'
+                        AND ${BILLABLE_ORDER_ITEM}
 
                 `, [existingOrder.id]);
 
@@ -648,8 +648,7 @@ function formatOrderHistory(rows) {
 
         }
 
-        const status = row.status === 'cancelled' ? 'cancelled'
-            : row.item_status ?? (row.status === 'served' ? 'completed' : 'pending');
+        const status = resolveOrderItemStatus(row.status, row.item_status);
         const subtotal = status === 'cancelled' ? 0 : Number(row.unit_price) * row.quantity;
 
         order.items.push({
@@ -694,16 +693,16 @@ router.get("/", async (req, res) => {
 
         }
 
-        const [rows] = await executeOrderItemQuery(pool, `
+        const [rows] = await pool.execute(`
             SELECT
                 o.id AS order_id,
                 o.status,
                 o.created_at,
                 oi.menu_item_id,
                 oi.quantity,
-                oi.status AS item_status,
+                ${ORDER_ITEM_STATUS} AS item_status,
                 oi.unit_price,
-                oi.customization_json,
+                ${ORDER_ITEM_CUSTOMIZATION} AS customization_json,
                 m.name,
                 m.image
             FROM orders o
@@ -792,16 +791,16 @@ router.get("/:id", async (req, res) => {
 
         }
 
-        const [rows] = await executeOrderItemQuery(pool, `
+        const [rows] = await pool.execute(`
             SELECT
                 o.id AS order_id,
                 o.status,
                 o.created_at,
                 oi.menu_item_id,
                 oi.quantity,
-                oi.status AS item_status,
+                ${ORDER_ITEM_STATUS} AS item_status,
                 oi.unit_price,
-                oi.customization_json,
+                ${ORDER_ITEM_CUSTOMIZATION} AS customization_json,
                 m.name,
                 m.image
             FROM orders o
