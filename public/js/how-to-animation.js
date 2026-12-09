@@ -122,13 +122,14 @@ for(let i=0;i<30;i++){const r=Math.sqrt(rnd())*72,t=rnd()*6.283,s=1.2+rnd()*3.4,
 const rg=mk('g',{});tops.parentNode.insertBefore(rg,tops);items.forEach(it=>it.rg=mk('circle',{r:0,fill:'none',stroke:'rgba(255,240,210,.6)','stroke-width':.8,opacity:0},rg));
 // steps
 const steps=[[.035,'Sesame paste','Two spoonfuls of sesame paste are the base. Loosen it with a splash of warm water.'],[.18,'Soy sauce','A spoonful of light soy for salt, a few drops of black vinegar for lift.'],[.27,'Garlic','Minced fresh garlic. Do not be shy.'],[.35,'Scallion','Chopped scallion for sweetness and crunch.'],[.42,'Cilantro','Torn cilantro. Leave it out if it is not for you.'],[.48,'Chopped chilies','Add just a small amount of chopped fresh chilies for a gentle kick and a little brightness, then finish with toasted sesame.'],[.56,'Stir','Stir until the sauce turns glossy and loose. Taste, then adjust.'],[.66,'Wait for a rolling boil','The broth must bubble hard before anything goes in.'],[.70,'Pick one slice','Cook one slice at a time so the broth stays hot.'],[.78,'Swish','Swish thin beef in the boiling broth until safely cooked through. Cooking time varies with thickness.'],[.88,'Dip','Coat it lightly. Do not drown it, so you still taste the meat.'],[.94,'Eat','Eat it while it is hot, then repeat. Vegetables and tofu go in after the meat.']];
-const cap=$('cap'),cn=$('cn'),ct=$('ct'),cp=$('cp');let cur=-2;
+const cap=$('cap'),cn=$('cn'),ct=$('ct'),cp=$('cp'),playButton=$('play');let cur=-2;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const track=$('how-to'),stage=track.querySelector('.xx-stage');
 const distance=()=>Math.max(1,track.offsetHeight-stage.offsetHeight);
 const embedded=window.parent!==window;
 const hostTrack=embedded?parent.document.getElementById('how-to'):null;
 function go(p){
+ if(playing)setPlaying(false);
  if(embedded){
   parent.postMessage({type:'xing-how-to-go',progress:cl(p)},location.origin);
  }else{
@@ -218,7 +219,8 @@ function draw(p){const T=reduced.matches?0:performance.now()/1000;
  if(i!==cur){cur=i;dots.forEach((d,k)=>{d.className=k===i?'on':k<i?'done':'';if(k===i)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current')});$('prev').disabled=i<0;$('next').textContent=i===steps.length-1?'Finish →':'Next →';$('chapter').textContent=i<0?'The hotpot ritual':i<7?'01 / Make your sauce':i<10?'02 / Cook your beef':'03 / Dip & enjoy';if(i<0)cap.classList.remove('on');else{cn.textContent=`Step ${i+1} of ${steps.length}`;ct.textContent=steps[i][1];cp.textContent=steps[i][2];cap.classList.add('on');cap.classList.remove('swap');if(!reduced.matches)for(const el of [ct,cp]){el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:330,easing:'ease-out'})}}}
 }
 // Render the latest scroll position once per frame to keep motion scroll-synchronized.
-let target=0,shown=0,raf=0,visible=false,lastDrawn=-1;
+const AUTOPLAY_DURATION=24000;
+let target=0,shown=0,raf=0,visible=false,lastDrawn=-1,playing=false,lastPlaybackTime=0;
 function read(){
  const progress=hostTrack
   ?-hostTrack.getBoundingClientRect().top/Math.max(1,hostTrack.offsetHeight-(parent.document.documentElement.clientHeight||parent.innerHeight))
@@ -227,17 +229,41 @@ function read(){
  if(reduced.matches){shown=target;draw(shown);lastDrawn=shown}else start()
 }
 function start(){if(!raf&&visible&&!document.hidden)raf=requestAnimationFrame(loop)}
-function loop(){raf=0;shown=target;if(Math.abs(target-lastDrawn)>0.00001){draw(shown);lastDrawn=shown}}
+function setPlaying(value){
+ playing=value;
+ lastPlaybackTime=0;
+ playButton.textContent=playing?'Pause':'Play';
+ playButton.setAttribute('aria-pressed',String(playing));
+ if(playing)start();
+}
+function onScroll(){if(playing)setPlaying(false);read()}
+function loop(now){
+ raf=0;
+ if(playing){
+  if(lastPlaybackTime)target=cl(target+(now-lastPlaybackTime)/AUTOPLAY_DURATION);
+  lastPlaybackTime=now;
+  if(target>=1)setPlaying(false);
+ }
+ shown=target;
+ if(Math.abs(target-lastDrawn)>0.00001){draw(shown);lastDrawn=shown}
+ if(playing)start();
+}
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0}
 read();shown=target;draw(shown);lastDrawn=shown;
 if(hostTrack){
- parent.addEventListener('scroll',read,{passive:true});
- parent.addEventListener('resize',read,{passive:true});
- parent.document.addEventListener('scroll',read,{passive:true,capture:true});
+ parent.addEventListener('scroll',onScroll,{passive:true});
+ parent.addEventListener('resize',()=>{if(!playing)read()},{passive:true});
+ parent.document.addEventListener('scroll',onScroll,{passive:true,capture:true});
 }else{
- addEventListener('scroll',read,{passive:true});
+ addEventListener('scroll',onScroll,{passive:true});
  addEventListener('resize',read,{passive:true});
 }
+playButton.addEventListener('click',()=>{
+ if(playing){setPlaying(false);return}
+ if(target>=1)target=0;
+ setPlaying(true);
+});
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;track.classList.toggle('is-visible',visible);if(visible){read();start()}else stop()}).observe(track);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else{read();start()}});
-reduced.addEventListener('change',()=>{stop();read();start()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(playing){lastPlaybackTime=0;start()}else{read();start()}});
+reduced.addEventListener('change',()=>{stop();playButton.disabled=reduced.matches;if(playing)setPlaying(false);read();start()});
+playButton.disabled=reduced.matches;
