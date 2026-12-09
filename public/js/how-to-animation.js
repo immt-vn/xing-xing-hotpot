@@ -127,7 +127,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const track=$('how-to'),stage=track.querySelector('.xx-stage');
 const distance=()=>Math.max(1,track.offsetHeight-stage.offsetHeight);
 const embedded=window.parent!==window;
-let externalProgress=null;
+const hostTrack=embedded?parent.document.getElementById('how-to'):null;
 function go(p){
  if(embedded){
   parent.postMessage({type:'xing-how-to-go',progress:cl(p)},location.origin);
@@ -219,20 +219,24 @@ function draw(p){const T=reduced.matches?0:performance.now()/1000;
 }
 // Render the latest scroll position once per frame to keep motion scroll-synchronized.
 let target=0,shown=0,raf=0,visible=false,lastDrawn=-1;
-function read(){target=cl(externalProgress===null?-track.getBoundingClientRect().top/distance():externalProgress);if(reduced.matches){shown=target;draw(shown);lastDrawn=shown}else start()}
+function read(){
+ const progress=hostTrack
+  ?-hostTrack.getBoundingClientRect().top/Math.max(1,hostTrack.offsetHeight-(parent.document.documentElement.clientHeight||parent.innerHeight))
+  :-track.getBoundingClientRect().top/distance();
+ target=cl(progress);
+ if(reduced.matches){shown=target;draw(shown);lastDrawn=shown}else start()
+}
 function start(){if(!raf&&visible&&!document.hidden)raf=requestAnimationFrame(loop)}
 function loop(){raf=0;shown=target;if(Math.abs(target-lastDrawn)>0.00001){draw(shown);lastDrawn=shown}}
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0}
 read();shown=target;draw(shown);lastDrawn=shown;
-addEventListener('scroll',read,{passive:true});addEventListener('resize',read,{passive:true});
-if(embedded){
- addEventListener('message',event=>{
-  if(event.origin!==location.origin)return;
-  if(event.data?.type==='xing-how-to-progress'){
-   externalProgress=cl(Number(event.data.progress)||0);
-   read();
-  }
- },{passive:true});
+if(hostTrack){
+ parent.addEventListener('scroll',read,{passive:true});
+ parent.addEventListener('resize',read,{passive:true});
+ parent.document.addEventListener('scroll',read,{passive:true,capture:true});
+}else{
+ addEventListener('scroll',read,{passive:true});
+ addEventListener('resize',read,{passive:true});
 }
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;track.classList.toggle('is-visible',visible);if(visible){read();start()}else stop()}).observe(track);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else{read();start()}});
