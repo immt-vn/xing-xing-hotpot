@@ -724,7 +724,7 @@
 
 
 .how-to-embed {
-    position: relative;
+    scroll-margin-top: 16px;
     padding: 10vh 0;
     background: #1a0d0b;
 }
@@ -752,12 +752,12 @@
 
 @media (max-width: 640px) {
     .how-to-embed {
-        padding: 8vh 0;
+        padding: 24px 0;
     }
 
     .how-to-frame {
         width: calc(100% - 24px);
-        height: 84vh;
+        height: clamp(420px, 108vw, 500px);
         border-radius: 12px;
         box-shadow:
             0 16px 36px rgba(0, 0, 0, 0.32),

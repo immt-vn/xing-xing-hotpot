@@ -42,8 +42,8 @@ put(4,1,g=>{sh(g,10,7.5);mk('ellipse',{rx:9.5,ry:7,fill:'url(#jujube)',stroke:'#
 put(5,1,g=>{const R=8+rnd()*3;sh(g,R,R*.9);mk('path',{d:irr(R,11,.22),fill:'url(#gin)',stroke:'#b89448','stroke-width':1.3},g);mk('path',{d:irr(R*.72,9,.2),fill:'none',stroke:'#cdb06a','stroke-width':.7,opacity:.85},g);mk('path',{d:irr(R*.4,7,.25),fill:'none',stroke:'#c9a95e','stroke-width':.6,opacity:.8},g);for(let k=0;k<8;k++){const a=rnd()*6.283,q=rnd()*R*.5;mk('circle',{cx:Math.cos(a)*q,cy:Math.sin(a)*q,r:.5,fill:'#a98a3e',opacity:.6},g)}mk('ellipse',{cx:-R*.3,cy:-R*.4,rx:R*.3,ry:R*.12,fill:'#fff',opacity:.35},g)});
 put(3,1,g=>{sh(g,12.5,12);mk('circle',{r:12,fill:'#5e3f2b',stroke:'#34231a','stroke-width':1},g);mk('circle',{r:9,fill:'none',stroke:'#7a5640','stroke-width':.8,opacity:.7},g);mk('path',{d:'M-9-3L-3 0L-1-7M-1-7L4-2L9-5M-8 4L-2 3L0 9M3 3L7 8M4-2L3 3',stroke:'#e2cdb0','stroke-width':1.3,fill:'none',opacity:.85,'stroke-linecap':'round','stroke-linejoin':'round'},g);mk('ellipse',{cx:-4,cy:-6,rx:5,ry:2,fill:'#fff',opacity:.16},g)});
 put(6,1,g=>{const l=5+rnd()*4,w=2.4+rnd()*.8,wh=rnd()<.3;sh(g,l,w);mk('rect',{x:-l,y:-w,width:l*2,height:w*2,rx:w,fill:wh?'#eef0c8':'url(#scal)',stroke:wh?'#b9c188':'#3d6b22','stroke-width':.6},g);mk('ellipse',{cx:l-.8,rx:w*.55,ry:w*.85,fill:wh?'#fbfcea':'#d2e79b',stroke:'#7fb349','stroke-width':.4},g);mk('path',{d:`M${-l*.7},${-w*.5}H${l*.5}`,stroke:'#fff','stroke-width':.6,opacity:.4},g)});
-const bb=$('bubbles'),mobileMotion=matchMedia('(max-width:640px)').matches;
-for(let i=0;i<(mobileMotion?20:42);i++){const angle=rnd()*Math.PI*2,rad=Math.sqrt(rnd())*137,x=230+Math.cos(angle)*rad,y=265+Math.sin(angle)*rad,r=3+rnd()*5,g=mk('g',{class:'xx-b'},bb);mk('circle',{cx:x,cy:y,r},g);mk('circle',{cx:x-r*.3,cy:y-r*.35,r:r*.28,fill:'#fff','fill-opacity':.85,stroke:'none'},g);g.style.animationDelay=(-rnd()*3.4)+'s'}
+const bb=$('bubbles'),mobileMotion=matchMedia('(max-width: 640px), (pointer: coarse)').matches;
+for(let i=0;i<(mobileMotion?14:42);i++){const angle=rnd()*Math.PI*2,rad=Math.sqrt(rnd())*137,x=230+Math.cos(angle)*rad,y=265+Math.sin(angle)*rad,r=3+rnd()*5,g=mk('g',{class:'xx-b'},bb);mk('circle',{cx:x,cy:y,r},g);mk('circle',{cx:x-r*.3,cy:y-r*.35,r:r*.28,fill:'#fff','fill-opacity':.85,stroke:'none'},g);g.style.animationDelay=(-rnd()*3.4)+'s'}
 // beef: raw / cooked / sauced slices and rolls (generated detail)
 (function(){
  let q=11;const R=()=>(q=q*16807%2147483647)/2147483647,U=(a,b)=>a+(b-a)*R(),f=n=>n.toFixed(1);
@@ -103,7 +103,7 @@ const ts=mk('use',{href:'#slice',filter:'url(#ds)',transform:'translate(487 463.
 // bowl toppings
 const tops=$('tops'),items=[];
 // Falling particles use lightweight per-piece shading; avoid a moving group filter.
-function scatter(n,a,b,R,draw,d=.1){for(let i=0;i<n;i++){const r=Math.sqrt(rnd())*R,th=rnd()*6.283,el=mk('g',{},tops);draw(el,i);const start=a+i/n*(b-a)*.6;items.push({el,x:Math.cos(th)*r,y:Math.sin(th)*r,a:start,b:start+(b-a)*.4,rot:rnd()*360,dx:(rnd()-.5)*70,d})}}
+function scatter(n,a,b,R,draw,d=.1){if(mobileMotion)n=Math.ceil(n*.6);for(let i=0;i<n;i++){const r=Math.sqrt(rnd())*R,th=rnd()*6.283,el=mk('g',{},tops);draw(el,i);const start=a+i/n*(b-a)*.6;items.push({el,x:Math.cos(th)*r,y:Math.sin(th)*r,radius:r,theta:th,a:start,b:start+(b-a)*.4,rot:rnd()*360,dx:(rnd()-.5)*70,d})}}
 // minced garlic: pale, irregular crumbs
 scatter(26,.27,.35,62,e=>{for(let k=0;k<3;k++){const g=mk('g',{transform:`translate(${(rnd()-.5)*9} ${(rnd()-.5)*9}) rotate(${rnd()*360|0}) scale(${1+rnd()*.5} ${.65+rnd()*.35})`},e),R=1.5+rnd()*1.7;mk('path',{d:irr(R,6+(rnd()*3|0),.38),fill:pick(['#f9f0cf','#efe0a8','#f4e8bc']),stroke:'#c7ad68','stroke-width':.3,'stroke-opacity':.85},g);mk('path',{d:`M${-R*.5} ${-R*.1}Q0 ${-R*.7} ${R*.55} ${-R*.2}`,stroke:'#fffdf0','stroke-width':.5,fill:'none',opacity:.85,'stroke-linecap':'round'},g)}},.55);
 // scallion rings: green skin, pale flesh, hollow core
@@ -119,7 +119,7 @@ scatter(44,.49,.56,64,e=>{const t=rnd()<.35,g=mk('g',{transform:`rotate(${rnd()*
 // chili-oil droplets floating on the sauce
 const od=mk('g',{opacity:0});tops.parentNode.insertBefore(od,tops);
 for(let i=0;i<30;i++){const r=Math.sqrt(rnd())*72,t=rnd()*6.283,s=1.2+rnd()*3.4,x=Math.cos(t)*r,y=Math.sin(t)*r;mk('circle',{cx:x,cy:y,r:s,fill:'rgba(214,92,30,.3)',stroke:'rgba(255,200,120,.5)','stroke-width':.4},od);mk('circle',{cx:x-s*.3,cy:y-s*.35,r:s*.3,fill:'#fff',opacity:.7},od)}
-const rg=mk('g',{});tops.parentNode.insertBefore(rg,tops);items.forEach(it=>it.rg=mk('circle',{r:0,fill:'none',stroke:'rgba(255,240,210,.6)','stroke-width':.8,opacity:0},rg));
+const rg=mk('g',{});tops.parentNode.insertBefore(rg,tops);items.forEach(it=>it.rg=mk('circle',{cx:it.x,cy:it.y,r:0,fill:'none',stroke:'rgba(255,240,210,.6)','stroke-width':.8,opacity:0},rg));
 // steps
 const steps=[[.035,'Sesame paste','Two spoonfuls of sesame paste are the base. Loosen it with a splash of warm water.'],[.18,'Soy sauce','A spoonful of light soy for salt, a few drops of black vinegar for lift.'],[.27,'Garlic','Minced fresh garlic. Do not be shy.'],[.35,'Scallion','Chopped scallion for sweetness and crunch.'],[.42,'Cilantro','Torn cilantro. Leave it out if it is not for you.'],[.48,'Chopped chilies','Add just a small amount of chopped fresh chilies for a gentle kick and a little brightness, then finish with toasted sesame.'],[.56,'Stir','Stir until the sauce turns glossy and loose. Taste, then adjust.'],[.66,'Wait for a rolling boil','The broth must bubble hard before anything goes in.'],[.70,'Pick one slice','Cook one slice at a time so the broth stays hot.'],[.78,'Swish','Swish thin beef in the boiling broth until safely cooked through. Cooking time varies with thickness.'],[.88,'Dip','Coat it lightly. Do not drown it, so you still taste the meat.'],[.94,'Eat','Eat it while it is hot, then repeat. Vegetables and tofu go in after the meat.']];
 const cap=$('cap'),cn=$('cn'),ct=$('ct'),cp=$('cp'),playButton=$('play');let cur=-2;
@@ -135,10 +135,20 @@ for(let i=0;i<5;i++)dr.push(mk('ellipse',{rx:2,ry:3.2,opacity:0},fx));
 const EV=[.165,.31,.375,.445,.515];
 const sdr=[];for(let q=0;q<8;q++)sdr.push(mk('ellipse',{rx:1.1,ry:1.7,fill:'#3b1c0c',stroke:'rgba(255,220,170,.5)','stroke-width':.25,opacity:0},$('soyDrops')));
 const PLAYBACK_DURATION=24000;
+let cameraTransform;
+let lastBoil;
 function draw(p){const T=reduced.matches?0:p*PLAYBACK_DURATION/1000;
- const [cx,cy,s]=path(camW,p);cam.setAttribute('transform',`translate(400 260) scale(${s}) translate(${-cx} ${-cy})`);
+ const [cx,cy,s]=path(camW,p);
+ const transform=`translate(400 260) scale(${s}) translate(${-cx} ${-cy})`;
+ if(transform!==cameraTransform){cam.setAttribute('transform',transform);cameraTransform=transform;}
  bar.style.transform=`scaleX(${p})`;$('glow').setAttribute('opacity',(.58+.05*Math.sin(T*1.8)+.2*seg(p,.6,.68)).toFixed(3));$('intro').style.opacity=1-seg(p,.02,.07);
- svg.style.setProperty('--boil',.35+.65*ez(seg(p,.6,.68)));$('steam').style.opacity=.3+.7*ez(seg(p,.6,.68));
+ const boil=ez(seg(p,.6,.68));
+ if(boil!==lastBoil){
+  svg.style.setProperty('--boil',.35+.65*boil);
+  $('steam').style.opacity=.3+.7*boil;
+  if(mobileMotion)bb.style.opacity=.45+.55*boil;
+  lastBoil=boil;
+ }
  // sauce
  const pt=seg(p,.035,.125)**2,soyT=ez(seg(p,.22,.36)),chT=ez(seg(p,.48,.56)),stT=seg(p,.56,.66);
  const stir=ez(stT), angle=stir*Math.PI*2, envelope=Math.sin(Math.PI*stT)**2;
@@ -157,10 +167,20 @@ function draw(p){const T=reduced.matches?0:p*PLAYBACK_DURATION/1000;
  $('sgr').setAttribute('opacity',.7*ez(seg(p,.14,.26)));
  // Falling arcs and continuous stirring flow.
  for(const it of items){
-  const u=seg(p,it.a,it.b), land=ez(seg(p,it.b,it.b+.022)), fade=ez(seg(u,0,.16));
+  const u=seg(p,it.a,it.b), land=ez(seg(p,it.b,it.b+.022));
+  const k=seg(p,it.b,it.b+.028);
+  if(it.lastRipple!==k){
+   it.rg.setAttribute('r',2+8*k);
+   it.rg.setAttribute('opacity',.32*Math.sin(Math.PI*k)**2);
+   it.lastRipple=k;
+  }
+  if(it.lastFall===u&&it.lastLand===land&&it.lastStir===stir)continue;
+  it.lastFall=u;it.lastLand=land;it.lastStir=stir;
+  if(u===0){it.el.setAttribute('opacity',0);it.lastOpacity=0;continue;}
+  const fade=ez(seg(u,0,.16));
   const fall=1-ez(u), dx=it.dx*fall, h=222*fall;
   const squeeze=.09*Math.sin(Math.PI*land), size=1-.18*it.d*land;
-  const radius=Math.hypot(it.x,it.y), theta=Math.atan2(it.y,it.x);
+  const {radius,theta}=it;
   const turn=angle*(.42+.18*(1-radius/72));
   const drift=1-.06*stir+.018*envelope*Math.sin(theta+angle);
   const xx=Math.cos(theta+turn)*radius*drift, yy=Math.sin(theta+turn)*radius*drift;
@@ -168,8 +188,6 @@ function draw(p){const T=reduced.matches?0:p*PLAYBACK_DURATION/1000;
   const opacity=fade*(1-.54*it.d*land);
   if(it.lastTF!==tf){it.el.setAttribute('transform',tf);it.lastTF=tf}
   if(it.lastOpacity!==opacity){it.el.setAttribute('opacity',opacity);it.lastOpacity=opacity}
-  const k=seg(p,it.b,it.b+.028), ripple=.32*Math.sin(Math.PI*k)**2;
-  if(it.lastRipple!==k){it.rg.setAttribute('r',2+8*k);it.rg.setAttribute('cx',it.x);it.rg.setAttribute('cy',it.y);it.rg.setAttribute('opacity',ripple);it.lastRipple=k;}
  }
  // Swirl and chopsticks share the same eased phase, with zero-speed endpoints.
  $('swirl').setAttribute('transform',`rotate(${angle*180/Math.PI})`);
@@ -200,7 +218,7 @@ function draw(p){const T=reduced.matches?0:p*PLAYBACK_DURATION/1000;
  const dp=seg(p,.91,.955);if(dp>0&&dp<1){const k=(dp*1.5)%1;r2.setAttribute('cx',595);r2.setAttribute('cy',255);r2.setAttribute('rx',6+20*k);r2.setAttribute('ry',6+20*k);r2.setAttribute('opacity',.85*(1-k))}else r2.setAttribute('opacity',0);
  // caption
  let i=-1;steps.forEach((q,k)=>{if(p>=q[0])i=k});
- {const a0=i<0?0:steps[i][0],a1=i<0||i>=steps.length-1?1:steps[i+1][0];$('cm').style.width=(i<0?0:100*seg(p,a0,a1))+'%'}
+ {const a0=i<0?0:steps[i][0],a1=i<0||i>=steps.length-1?1:steps[i+1][0];$('cm').style.transform='scaleX('+(i<0?0:seg(p,a0,a1))+')'}
  if(i!==cur){cur=i;$('chapter').textContent=i<0?'The hotpot ritual':i<7?'01 / Make your sauce':i<10?'02 / Cook your beef':'03 / Dip & enjoy';if(i<0)cap.classList.remove('on');else{cn.textContent=`Step ${i+1} of ${steps.length}`;ct.textContent=steps[i][1];cp.textContent=steps[i][2];cap.classList.add('on');cap.classList.remove('swap');if(!reduced.matches)for(const el of [ct,cp]){el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:330,easing:'ease-out'})}}}
 }
 let startedAt;
