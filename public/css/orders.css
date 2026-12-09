@@ -472,6 +472,11 @@ button:disabled {
 
 }
 
+.history-item-status {
+    display: block;
+    font-weight: 500;
+}
+
 .history-price {
 
     color: var(--orders-burgundy);

@@ -1785,19 +1785,33 @@ function createStaffOrderCard(order) {
         order.tableNumber
     ).padStart(2, "0");
 
-    const canCancel =
+    const canCancelItem =
 
         !order.isPaid &&
 
         order.sessionStatus === "active" &&
 
-        ["submitted", "preparing"]
-            .includes(order.status);
+        order.status !== "cancelled";
+
+    const canCancel = canCancelItem && order.status !== "served";
 
     const itemsHTML = order.items.map(item => {
 
         const customization =
             formatStaffCustomization(item);
+
+        const cancelled = item.status === "cancelled";
+        const completed = item.status === "completed";
+        const itemAction = (status, label) => `
+            <button type="button" class="order-item-action"
+                data-order-id="${Number(order.id)}"
+                data-order-item-id="${Number(item.id)}"
+                data-order-item-status="${status}"
+                aria-label="${label}: ${escapeHTML(item.name)}"
+                ${isUpdatingOrder ? "disabled" : ""}>
+                ${label}
+            </button>
+        `;
 
         return `
 
@@ -1846,11 +1860,20 @@ function createStaffOrderCard(order) {
 
                 </div>
 
-                <span class="order-item-price">
-
-                    ${formatPrice(item.subtotal)}
-
-                </span>
+                <div class="order-item-controls">
+                    <span class="order-item-price">
+                        ${cancelled ? "Excluded from bill" : formatPrice(item.subtotal)}
+                    </span>
+                    <small class="order-item-status ${cancelled ? "cancelled" : completed ? "completed" : ""}">
+                        ${cancelled ? "Cancelled" : completed ? "Completed" : "Pending"}
+                    </small>
+                    ${!cancelled && (!completed || canCancelItem) ? `
+                        <div class="order-item-actions">
+                            ${completed ? "" : itemAction("completed", "Mark complete")}
+                            ${canCancelItem ? itemAction("cancelled", "Remove") : ""}
+                        </div>
+                    ` : ""}
+                </div>
 
             </div>
 
@@ -2076,7 +2099,7 @@ function renderStaffOrders() {
     // Attach order action events
 
     container.querySelectorAll(
-        "[data-order-status]"
+        "[data-order-status], [data-order-item-status]"
     ).forEach(button => {
 
         button.addEventListener("click", () => {
@@ -2085,7 +2108,9 @@ function renderStaffOrders() {
 
                 Number(button.dataset.orderId),
 
-                button.dataset.orderStatus
+                button.dataset.orderItemStatus || button.dataset.orderStatus,
+
+                button.dataset.orderItemId
 
             );
 
@@ -2188,7 +2213,8 @@ async function loadStaffOrders() {
 
 async function updateStaffOrderStatus(
     orderId,
-    status
+    status,
+    itemId
 ) {
 
     if (isUpdatingOrder) {
@@ -2199,11 +2225,9 @@ async function updateStaffOrderStatus(
 
         const confirmed = confirm(
 
-            `Cancel Order #${orderId}? ` +
-
-            "This order will be removed " +
-
-            "from the customer's bill."
+            itemId
+                ? "Remove this dish and its full quantity from the customer's bill?"
+                : `Cancel Order #${orderId}? This order will be removed from the customer's bill.`
 
         );
 
@@ -2221,7 +2245,9 @@ async function updateStaffOrderStatus(
 
         await staffApiRequest(
 
-            `/api/staff/orders/${orderId}/status`,
+            itemId
+                ? `/api/staff/orders/${orderId}/items/${itemId}/status`
+                : `/api/staff/orders/${orderId}/status`,
 
             {
 
@@ -2239,7 +2265,9 @@ async function updateStaffOrderStatus(
 
         showDashboardMessage(
 
-            `Order #${orderId} updated successfully.`
+            itemId
+                ? (status === "cancelled" ? "Dish removed from the bill." : "Dish marked complete.")
+                : `Order #${orderId} updated successfully.`
 
         );
 

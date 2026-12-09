@@ -216,7 +216,8 @@ function createOrderItem(item) {
 
             <strong class="history-price">
 
-                ${formatPrice(item.subtotal)}
+                ${item.status === "cancelled" ? "Cancelled" : formatPrice(item.subtotal)}
+                ${item.status === "completed" ? `<small class="history-item-status">Completed</small>` : ""}
 
             </strong>
 
