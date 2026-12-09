@@ -16,6 +16,10 @@ and the database schema must include `staff_accounts` and `staff_sessions`.
 
 Create the target database first, then select it as the active schema in your
 MySQL client before running `database/schema.sql` and `database/seed.sql`.
+
+For an existing database, apply database/migrations/001-order-item-status.sql once
+before deploying dish completion and cancellation. New databases already include
+the column in both schema files.
 For a local database, create it with:
 
 ```sql

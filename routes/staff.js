@@ -296,6 +296,7 @@ router.get("/tables", async (req, res) => {
                     ON oi.order_id = o.id
 
                 WHERE o.status != 'cancelled'
+                    AND oi.status <> 'cancelled'
 
                 GROUP BY o.session_id
 
@@ -1065,6 +1066,8 @@ router.get("/orders", async (req, res) => {
 
                 oi.id AS order_item_id,
 
+                oi.status AS item_status,
+
                 oi.quantity,
 
                 oi.unit_price,
@@ -1194,15 +1197,14 @@ router.get("/orders", async (req, res) => {
 
             }
 
-            const subtotal =
-
-                Number(row.quantity) *
-
-                Number(row.unit_price);
+            const status = order.status === 'cancelled' ? 'cancelled' : row.item_status;
+            const subtotal = status === 'cancelled' ? 0 : Number(row.quantity) * Number(row.unit_price);
 
             order.items.push({
 
                 id: Number(row.order_item_id),
+
+                status,
 
                 name: row.item_name,
 
@@ -1251,7 +1253,44 @@ router.get("/orders", async (req, res) => {
 // PATCH /api/staff/orders/:id/status
 // ========================================
 
-router.patch("/orders/:id/status", async (req, res) => {
+async function updateOrderItem(connection, session, order, itemId, status, reject) {
+    const [items] = await connection.execute(
+        "SELECT id, status FROM order_items WHERE order_id = ? FOR UPDATE",
+        [order.id]
+    );
+    const item = items.find(row => Number(row.id) === itemId);
+    if (!item) reject(404, "Dish not found in this order.");
+    if (item.status === status) return;
+    if (order.status === "cancelled" || item.status === "cancelled") {
+        reject(409, "This dish has already been cancelled.");
+    }
+    if (status === "cancelled") {
+        await requireUnpaidActiveOrder(connection, session, reject);
+    }
+
+    await connection.execute("UPDATE order_items SET status = ? WHERE id = ?", [status, itemId]);
+    item.status = status;
+    const remaining = items.filter(row => row.status !== "cancelled");
+    const orderStatus = remaining.length === 0 ? "cancelled"
+        : remaining.every(row => row.status === "completed") ? "served"
+        : order.status;
+    if (orderStatus !== order.status) {
+        await connection.execute("UPDATE orders SET status = ? WHERE id = ?", [orderStatus, order.id]);
+    }
+}
+
+async function requireUnpaidActiveOrder(connection, session, reject) {
+    if (session.status !== "active") {
+        reject(409, "Cannot cancel items from a closed dining session.");
+    }
+    const [payments] = await connection.execute(
+        "SELECT id FROM payments WHERE session_id = ? AND status = 'success' LIMIT 1 FOR UPDATE",
+        [session.id]
+    );
+    if (payments.length) reject(409, "Cannot modify a paid bill.");
+}
+
+router.patch(["/orders/:id/status", "/orders/:id/items/:itemId/status"], async (req, res) => {
 
     let connection;
 
@@ -1262,6 +1301,8 @@ router.patch("/orders/:id/status", async (req, res) => {
         const orderId = Number(req.params.id);
 
         const newStatus = req.body?.status;
+        const isItemUpdate = req.params.itemId !== undefined;
+        const itemId = Number(req.params.itemId);
 
         const allowedTransitions = {
 
@@ -1297,10 +1338,11 @@ router.patch("/orders/:id/status", async (req, res) => {
 
         }
 
-        if (
-            !["preparing", "served", "cancelled"]
-                .includes(newStatus)
-        ) {
+        if (isItemUpdate && (!Number.isSafeInteger(itemId) || itemId < 1)) {
+            reject(400, "Invalid dish ID.");
+        }
+        const statuses = isItemUpdate ? ["completed", "cancelled"] : ["preparing", "served", "cancelled"];
+        if (!statuses.includes(newStatus)) {
 
             reject(400, "Invalid order status.");
 
@@ -1390,6 +1432,15 @@ router.patch("/orders/:id/status", async (req, res) => {
         const order = orders[0];
 
 
+        if (isItemUpdate) {
+            await updateOrderItem(connection, session, order, itemId, newStatus, reject);
+            await connection.commit();
+            transactionOpen = false;
+            void notifyStaff("order:updated");
+            void notifyCustomer(sessionId, "order:updated");
+            return res.json({ success: true, data: { orderId, itemId, status: newStatus } });
+        }
+
         // Repeated status request: no change needed
 
         if (order.status === newStatus) {
@@ -1434,54 +1485,14 @@ router.patch("/orders/:id/status", async (req, res) => {
         }
 
 
-        // Prevent cancellation of paid orders
-
         if (newStatus === "cancelled") {
-
-            if (session.status !== "active") {
-
-                reject(
-
-                    409,
-
-                    "Cannot cancel an order from " +
-                    "a closed dining session."
-
-                );
-
-            }
-
-            const [payments] =
-                await connection.execute(`
-
-                    SELECT id
-
-                    FROM payments
-
-                    WHERE session_id = ?
-
-                        AND status = 'success'
-
-                    LIMIT 1
-
-                    FOR UPDATE
-
-                `, [sessionId]);
-
-            if (payments.length > 0) {
-
-                reject(
-
-                    409,
-
-                    "Cannot cancel a paid order."
-
-                );
-
-            }
-
+            await requireUnpaidActiveOrder(connection, session, reject);
+        } else if (newStatus === "served") {
+            await connection.execute(
+                "UPDATE order_items SET status = 'completed' WHERE order_id = ? AND status = 'pending'",
+                [orderId]
+            );
         }
-
 
         // Update order status
 
@@ -1941,6 +1952,7 @@ router.get("/payments/summary", async (req, res) => {
             WHERE ds.status = 'active'
 
                 AND o.status != 'cancelled'
+                AND oi.status <> 'cancelled'
 
         `);
 
@@ -2144,6 +2156,7 @@ router.get("/payments/outstanding", async (req, res) => {
                 ON oi.order_id = o.id
             WHERE ds.status = 'active'
                 AND o.status != 'cancelled'
+                AND oi.status <> 'cancelled'
 
             GROUP BY
                 rt.id,
@@ -2578,6 +2591,7 @@ router.get(
                         ON paid.session_id = o.session_id
 
                     WHERE o.status != 'cancelled'
+                        AND oi.status <> 'cancelled'
 
                     GROUP BY mi.id, mi.name, mi.image
 

@@ -109,6 +109,7 @@ async function calculateBill(
 
         WHERE o.session_id = ?
             AND o.status <> 'cancelled'
+            AND oi.status <> 'cancelled'
 
     `, [sessionId]);
 

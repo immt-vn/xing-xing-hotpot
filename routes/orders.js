@@ -430,6 +430,7 @@ router.post("/", async (req, res) => {
                     FROM order_items
 
                     WHERE order_id = ?
+                        AND status <> 'cancelled'
 
                 `, [existingOrder.id]);
 
@@ -646,13 +647,13 @@ function formatOrderHistory(rows) {
 
         }
 
-        const subtotal =
-            Number(row.unit_price) *
-            row.quantity;
+        const status = row.status === 'cancelled' ? 'cancelled' : row.item_status;
+        const subtotal = status === 'cancelled' ? 0 : Number(row.unit_price) * row.quantity;
 
         order.items.push({
 
             id: row.menu_item_id,
+            status,
             name: row.name,
             image: row.image,
             quantity: row.quantity,
@@ -698,6 +699,7 @@ router.get("/", async (req, res) => {
                 o.created_at,
                 oi.menu_item_id,
                 oi.quantity,
+                oi.status AS item_status,
                 oi.unit_price,
                 oi.customization_json,
                 m.name,
@@ -795,6 +797,7 @@ router.get("/:id", async (req, res) => {
                 o.created_at,
                 oi.menu_item_id,
                 oi.quantity,
+                oi.status AS item_status,
                 oi.unit_price,
                 oi.customization_json,
                 m.name,
