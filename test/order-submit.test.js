@@ -7,6 +7,8 @@ const dbPath = require.resolve("../db");
 const sessionManagerPath =
     require.resolve("../utils/session-manager");
 const routePath = require.resolve("../routes/orders");
+const realtimePath = require.resolve("../utils/realtime");
+const originalRealtimeModule = require.cache[realtimePath];
 const originalDbModule = require.cache[dbPath];
 const originalSessionManagerModule =
     require.cache[sessionManagerPath];
@@ -17,6 +19,8 @@ let transactionCommits = 0;
 let transactionRollbacks = 0;
 let activityUpdates = 0;
 let orderItemValues;
+let existingOrder;
+const notifications = [];
 
 const connection = {
     beginTransaction: async () => {},
@@ -40,7 +44,11 @@ const connection = {
             query.includes("FROM orders") &&
             query.includes("idempotency_key")
         ) {
-            return [[], []];
+            return [existingOrder ? [existingOrder] : [], []];
+        }
+
+        if (query.includes("FROM order_items")) {
+            return [[{ total: 398000 }], []];
         }
 
         if (query.includes("FROM menu_items")) {
@@ -53,6 +61,8 @@ const connection = {
         }
 
         if (query.includes("INSERT INTO orders")) {
+            const requestHash = params.find(value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value));
+            existingOrder = { id: 301, session_id: 7, status: "submitted", request_hash: requestHash };
             return [{ insertId: 301 }, []];
         }
 
@@ -85,6 +95,14 @@ require.cache[dbPath] = {
 
 delete require.cache[sessionManagerPath];
 delete require.cache[routePath];
+
+require.cache[realtimePath] = {
+    id: realtimePath,
+    loaded: true,
+    exports: {
+        notifyStaff: async event => { notifications.push({ event, commits: transactionCommits }); }
+    }
+};
 
 const orderRoutes = require("../routes/orders");
 const app = express();
@@ -137,6 +155,12 @@ after(async () => {
         delete require.cache[routePath];
     }
 
+    if (originalRealtimeModule) {
+        require.cache[realtimePath] = originalRealtimeModule;
+    } else {
+        delete require.cache[realtimePath];
+    }
+
     if (originalSessionManagerModule) {
         require.cache[sessionManagerPath] =
             originalSessionManagerModule;
@@ -164,4 +188,10 @@ test("order submission updates session activity and commits the order", async ()
     assert.deepEqual(orderItemValues, [301, 4, 2, 199000, null]);
     assert.equal(transactionCommits, 1);
     assert.equal(transactionRollbacks, 0);
+    assert.deepEqual(notifications, [{ event: "order:new", commits: 1 }]);
+
+    const retry = await postOrder();
+    assert.equal(retry.status, 200);
+    assert.equal((await retry.json()).data.duplicate, true);
+    assert.equal(notifications.length, 1);
 });

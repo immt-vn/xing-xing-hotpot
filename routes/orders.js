@@ -439,7 +439,6 @@ router.post("/", async (req, res) => {
             await connection.commit();
 
             transactionOpen = false;
-            void notifyStaff("order:new");
 
             // Return original order
             // instead of inserting another one
@@ -576,6 +575,7 @@ router.post("/", async (req, res) => {
 
         await connection.commit();
         transactionOpen = false;
+        void notifyStaff("order:new");
 
         // 13. Return successful order
 
