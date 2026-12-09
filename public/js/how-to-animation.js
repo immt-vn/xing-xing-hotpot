@@ -4,7 +4,23 @@ let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(p,a,b)=>cl((p-a)/(b-a)),ez=t=>t*t*(3-2*t),lp=(a,b,t)=>a+(b-a)*t;
 const H=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mx=(a,b,t)=>a.map((v,i)=>lp(v,b[i],t)),rgb=a=>'rgb('+a.map(Math.round)+')';
 function mk(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
-function path(w,p){let i=0;while(i<w.length-2&&p>w[i+1][0])i++;const t=ez(seg(p,w[i][0],w[i+1][0]));return w[i].slice(1).map((v,k)=>lp(v,w[i+1][k+1],t))}
+function path(w,p){
+ let i=0;while(i<w.length-2&&p>w[i+1][0])i++;
+ const h=w[i+1][0]-w[i][0],t=seg(p,w[i][0],w[i+1][0]),t2=t*t,t3=t2*t;
+ const tangent=(index,column)=>{
+  if(index===0)return (w[1][column]-w[0][column])/(w[1][0]-w[0][0]);
+  if(index===w.length-1)return (w[index][column]-w[index-1][column])/(w[index][0]-w[index-1][0]);
+  const h0=w[index][0]-w[index-1][0],h1=w[index+1][0]-w[index][0];
+  const d0=(w[index][column]-w[index-1][column])/h0,d1=(w[index+1][column]-w[index][column])/h1;
+  if(d0*d1<=0)return 0;
+  const a=2*h1+h0,b=h1+2*h0;
+  return (a+b)/(a/d0+b/d1);
+ };
+ return w[i].slice(1).map((v,k)=>{
+  const column=k+1,next=w[i+1][column];
+  return (2*t3-3*t2+1)*v+(t3-2*t2+t)*h*tangent(i,column)+(-2*t3+3*t2)*next+(t3-t2)*h*tangent(i+1,column);
+ });
+}
 // pot contents
 function irr(r,n,j){let d='';for(let i=0;i<n;i++){const a=i/n*6.283,q=r*(1-j+rnd()*j*2);d+=(i?'L':'M')+(Math.cos(a)*q).toFixed(1)+' '+(Math.sin(a)*q).toFixed(1)}return d+'Z'}
 const CIL='M0 7C-3 3-8 4-7-1C-9-4-4-8-1-5C-2-9 2-9 1-5C4-8 9-4 7-1C8 4 3 3 0 7Z';
@@ -26,8 +42,8 @@ put(4,1,g=>{sh(g,10,7.5);mk('ellipse',{rx:9.5,ry:7,fill:'url(#jujube)',stroke:'#
 put(5,1,g=>{const R=8+rnd()*3;sh(g,R,R*.9);mk('path',{d:irr(R,11,.22),fill:'url(#gin)',stroke:'#b89448','stroke-width':1.3},g);mk('path',{d:irr(R*.72,9,.2),fill:'none',stroke:'#cdb06a','stroke-width':.7,opacity:.85},g);mk('path',{d:irr(R*.4,7,.25),fill:'none',stroke:'#c9a95e','stroke-width':.6,opacity:.8},g);for(let k=0;k<8;k++){const a=rnd()*6.283,q=rnd()*R*.5;mk('circle',{cx:Math.cos(a)*q,cy:Math.sin(a)*q,r:.5,fill:'#a98a3e',opacity:.6},g)}mk('ellipse',{cx:-R*.3,cy:-R*.4,rx:R*.3,ry:R*.12,fill:'#fff',opacity:.35},g)});
 put(3,1,g=>{sh(g,12.5,12);mk('circle',{r:12,fill:'#5e3f2b',stroke:'#34231a','stroke-width':1},g);mk('circle',{r:9,fill:'none',stroke:'#7a5640','stroke-width':.8,opacity:.7},g);mk('path',{d:'M-9-3L-3 0L-1-7M-1-7L4-2L9-5M-8 4L-2 3L0 9M3 3L7 8M4-2L3 3',stroke:'#e2cdb0','stroke-width':1.3,fill:'none',opacity:.85,'stroke-linecap':'round','stroke-linejoin':'round'},g);mk('ellipse',{cx:-4,cy:-6,rx:5,ry:2,fill:'#fff',opacity:.16},g)});
 put(6,1,g=>{const l=5+rnd()*4,w=2.4+rnd()*.8,wh=rnd()<.3;sh(g,l,w);mk('rect',{x:-l,y:-w,width:l*2,height:w*2,rx:w,fill:wh?'#eef0c8':'url(#scal)',stroke:wh?'#b9c188':'#3d6b22','stroke-width':.6},g);mk('ellipse',{cx:l-.8,rx:w*.55,ry:w*.85,fill:wh?'#fbfcea':'#d2e79b',stroke:'#7fb349','stroke-width':.4},g);mk('path',{d:`M${-l*.7},${-w*.5}H${l*.5}`,stroke:'#fff','stroke-width':.6,opacity:.4},g)});
-const bb=$('bubbles');
-for(let i=0;i<42;i++){const angle=rnd()*Math.PI*2,rad=Math.sqrt(rnd())*137,x=230+Math.cos(angle)*rad,y=265+Math.sin(angle)*rad,r=3+rnd()*5,g=mk('g',{class:'xx-b'},bb);mk('circle',{cx:x,cy:y,r},g);mk('circle',{cx:x-r*.3,cy:y-r*.35,r:r*.28,fill:'#fff','fill-opacity':.85,stroke:'none'},g);g.style.animationDelay=(-rnd()*3.4)+'s'}
+const bb=$('bubbles'),mobileMotion=matchMedia('(max-width:640px)').matches;
+for(let i=0;i<(mobileMotion?20:42);i++){const angle=rnd()*Math.PI*2,rad=Math.sqrt(rnd())*137,x=230+Math.cos(angle)*rad,y=265+Math.sin(angle)*rad,r=3+rnd()*5,g=mk('g',{class:'xx-b'},bb);mk('circle',{cx:x,cy:y,r},g);mk('circle',{cx:x-r*.3,cy:y-r*.35,r:r*.28,fill:'#fff','fill-opacity':.85,stroke:'none'},g);g.style.animationDelay=(-rnd()*3.4)+'s'}
 // beef: raw / cooked / sauced slices and rolls (generated detail)
 (function(){
  let q=11;const R=()=>(q=q*16807%2147483647)/2147483647,U=(a,b)=>a+(b-a)*R(),f=n=>n.toFixed(1);
@@ -105,7 +121,7 @@ const od=mk('g',{opacity:0});tops.parentNode.insertBefore(od,tops);
 for(let i=0;i<30;i++){const r=Math.sqrt(rnd())*72,t=rnd()*6.283,s=1.2+rnd()*3.4,x=Math.cos(t)*r,y=Math.sin(t)*r;mk('circle',{cx:x,cy:y,r:s,fill:'rgba(214,92,30,.3)',stroke:'rgba(255,200,120,.5)','stroke-width':.4},od);mk('circle',{cx:x-s*.3,cy:y-s*.35,r:s*.3,fill:'#fff',opacity:.7},od)}
 const rg=mk('g',{});tops.parentNode.insertBefore(rg,tops);items.forEach(it=>it.rg=mk('circle',{r:0,fill:'none',stroke:'rgba(255,240,210,.6)','stroke-width':.8,opacity:0},rg));
 // steps
-const steps=[[.08,'Sesame paste','Two spoonfuls of sesame paste are the base. Loosen it with a splash of warm water.'],[.18,'Soy sauce','A spoonful of light soy for salt, a few drops of black vinegar for lift.'],[.27,'Garlic','Minced fresh garlic. Do not be shy.'],[.35,'Scallion','Chopped scallion for sweetness and crunch.'],[.42,'Cilantro','Torn cilantro. Leave it out if it is not for you.'],[.48,'Chopped chilies','Add just a small amount of chopped fresh chilies for a gentle kick and a little brightness, then finish with toasted sesame.'],[.56,'Stir','Stir until the sauce turns glossy and loose. Taste, then adjust.'],[.66,'Wait for a rolling boil','The broth must bubble hard before anything goes in.'],[.70,'Pick one slice','Cook one slice at a time so the broth stays hot.'],[.78,'Swish','Swish thin beef in the boiling broth until safely cooked through. Cooking time varies with thickness.'],[.88,'Dip','Coat it lightly. Do not drown it, so you still taste the meat.'],[.94,'Eat','Eat it while it is hot, then repeat. Vegetables and tofu go in after the meat.']];
+const steps=[[.035,'Sesame paste','Two spoonfuls of sesame paste are the base. Loosen it with a splash of warm water.'],[.18,'Soy sauce','A spoonful of light soy for salt, a few drops of black vinegar for lift.'],[.27,'Garlic','Minced fresh garlic. Do not be shy.'],[.35,'Scallion','Chopped scallion for sweetness and crunch.'],[.42,'Cilantro','Torn cilantro. Leave it out if it is not for you.'],[.48,'Chopped chilies','Add just a small amount of chopped fresh chilies for a gentle kick and a little brightness, then finish with toasted sesame.'],[.56,'Stir','Stir until the sauce turns glossy and loose. Taste, then adjust.'],[.66,'Wait for a rolling boil','The broth must bubble hard before anything goes in.'],[.70,'Pick one slice','Cook one slice at a time so the broth stays hot.'],[.78,'Swish','Swish thin beef in the boiling broth until safely cooked through. Cooking time varies with thickness.'],[.88,'Dip','Coat it lightly. Do not drown it, so you still taste the meat.'],[.94,'Eat','Eat it while it is hot, then repeat. Vegetables and tofu go in after the meat.']];
 const cap=$('cap'),cn=$('cn'),ct=$('ct'),cp=$('cp');let cur=-2;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const track=$('how-to'),stage=track.querySelector('.xx-stage');
@@ -133,12 +149,11 @@ for(let i=0;i<5;i++)dr.push(mk('ellipse',{rx:2,ry:3.2,opacity:0},fx));
 const EV=[.165,.31,.375,.445,.515];
 const sdr=[];for(let q=0;q<8;q++)sdr.push(mk('ellipse',{rx:1.1,ry:1.7,fill:'#3b1c0c',stroke:'rgba(255,220,170,.5)','stroke-width':.25,opacity:0},$('soyDrops')));
 function draw(p){const T=reduced.matches?0:performance.now()/1000;
- $('potStuff').setAttribute('transform',`translate(${Math.sin(T*.72)*.9} ${Math.cos(T*.58)*.75})`);
  const [cx,cy,s]=path(camW,p);cam.setAttribute('transform',`translate(400 260) scale(${s}) translate(${-cx} ${-cy})`);
  bar.style.transform=`scaleX(${p})`;$('glow').setAttribute('opacity',(.58+.05*Math.sin(T*1.8)+.2*seg(p,.6,.68)).toFixed(3));$('intro').style.opacity=1-seg(p,.02,.07);
  svg.style.setProperty('--boil',.35+.65*ez(seg(p,.6,.68)));$('steam').style.opacity=.3+.7*ez(seg(p,.6,.68));
  // sauce
- const pt=seg(p,.08,.17)**2,soyT=ez(seg(p,.22,.36)),chT=ez(seg(p,.48,.56)),stT=seg(p,.56,.66);
+ const pt=seg(p,.035,.125)**2,soyT=ez(seg(p,.22,.36)),chT=ez(seg(p,.48,.56)),stT=seg(p,.56,.66);
  const stir=ez(stT), angle=stir*Math.PI*2, envelope=Math.sin(Math.PI*stT)**2;
  $('sauce').setAttribute('r',24*ez(seg(p,.13,.17))+58*ez(seg(p,.17,.24)));
  let c=mx(mx(mx(cPaste,cSoy,soyT),cChili,chT*.2),cEnd,ez(stT)*.45);$('sauce').setAttribute('fill',rgb(c));
@@ -202,18 +217,13 @@ function draw(p){const T=reduced.matches?0:performance.now()/1000;
  {const a0=i<0?0:steps[i][0],a1=i<0||i>=steps.length-1?1:steps[i+1][0];$('cm').style.width=(i<0?0:100*seg(p,a0,a1))+'%'}
  if(i!==cur){cur=i;dots.forEach((d,k)=>{d.className=k===i?'on':k<i?'done':'';if(k===i)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current')});$('prev').disabled=i<0;$('next').textContent=i===steps.length-1?'Finish →':'Next →';$('chapter').textContent=i<0?'The hotpot ritual':i<7?'01 / Make your sauce':i<10?'02 / Cook your beef':'03 / Dip & enjoy';if(i<0)cap.classList.remove('on');else{cn.textContent=`Step ${i+1} of ${steps.length}`;ct.textContent=steps[i][1];cp.textContent=steps[i][2];cap.classList.add('on');cap.classList.remove('swap');if(!reduced.matches)for(const el of [ct,cp]){el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:330,easing:'ease-out'})}}}
 }
-// Frame-rate-independent scrolling; suspend work outside the guide.
-let target=0,shown=0,raf=0,last=0,visible=false;
-function read(){target=cl(externalProgress===null?-track.getBoundingClientRect().top/distance():externalProgress);if(reduced.matches){shown=target;draw(shown)}else start()}
-function start(){if(!raf&&visible&&!document.hidden&&!reduced.matches)raf=requestAnimationFrame(loop)}
-function loop(now){raf=0;const dt=last?Math.min(now-last,50):16.7;last=now;
- const delta=Math.abs(target-shown);
- const tau=delta>.25?115:delta>.12?145:190;
- shown+=(target-shown)*(1-Math.exp(-dt/tau));if(Math.abs(target-shown)<.00012)shown=target;
- if(shown!==target||Math.abs(target-lastDrawn)>0.00001){draw(shown);lastDrawn=shown}else{const t=now/1000;ps.setAttribute('transform',`translate(${Math.sin(t*.72)*.9} ${Math.cos(t*.58)*.75})`);$('glow').setAttribute('opacity',.58+.05*Math.sin(t*1.8)+.2*seg(shown,.6,.68))}
- start();}
-function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0}
-let lastDrawn=0;read();shown=target;draw(shown);lastDrawn=shown;
+// Render the latest scroll position once per frame to keep motion scroll-synchronized.
+let target=0,shown=0,raf=0,visible=false,lastDrawn=-1;
+function read(){target=cl(externalProgress===null?-track.getBoundingClientRect().top/distance():externalProgress);if(reduced.matches){shown=target;draw(shown);lastDrawn=shown}else start()}
+function start(){if(!raf&&visible&&!document.hidden)raf=requestAnimationFrame(loop)}
+function loop(){raf=0;shown=target;if(Math.abs(target-lastDrawn)>0.00001){draw(shown);lastDrawn=shown}}
+function stop(){if(raf)cancelAnimationFrame(raf);raf=0}
+read();shown=target;draw(shown);lastDrawn=shown;
 addEventListener('scroll',read,{passive:true});addEventListener('resize',read,{passive:true});
 if(embedded){
  addEventListener('message',event=>{

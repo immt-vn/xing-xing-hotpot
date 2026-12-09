@@ -381,7 +381,8 @@ function syncHowToAnimation() {
     const rect = howToEmbed.getBoundingClientRect();
     const travel = Math.max(
         1,
-        howToEmbed.offsetHeight - window.innerHeight
+        howToEmbed.offsetHeight -
+            (document.documentElement.clientHeight || window.innerHeight)
     );
     const progress = Math.max(
         0,
@@ -393,6 +394,8 @@ function syncHowToAnimation() {
         progress
     }, window.location.origin);
 }
+
+howToAnimation?.addEventListener("load", syncHowToAnimation);
 
 window.addEventListener("scroll", () => {
     if (howToScrollFrame) {
@@ -415,7 +418,8 @@ window.addEventListener("message", event => {
         const rect = howToEmbed.getBoundingClientRect();
         const travel = Math.max(
             1,
-            howToEmbed.offsetHeight - window.innerHeight
+            howToEmbed.offsetHeight -
+                (document.documentElement.clientHeight || window.innerHeight)
         );
         const progress = Math.max(
             0,
