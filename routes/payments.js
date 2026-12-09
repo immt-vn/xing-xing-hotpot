@@ -1,3 +1,4 @@
+const { executeOrderItemQuery } = require("../utils/order-item-schema");
 
 const express = require("express");
 const crypto = require("crypto");
@@ -85,7 +86,7 @@ async function calculateBill(
     sessionId
 ) {
 
-    const [rows] = await connection.execute(`
+    const [rows] = await executeOrderItemQuery(connection, `
         SELECT
             COUNT(DISTINCT o.id)
                 AS total_orders,

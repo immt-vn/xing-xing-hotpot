@@ -2,6 +2,30 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const express = require("express");
 const cookieParser = require("cookie-parser");
+const { executeOrderItemQuery } = require("../utils/order-item-schema");
+
+test("legacy databases can read order items before adding dish status", async () => {
+    const sql = "SELECT oi.status AS item_status FROM order_items oi WHERE oi.status <> 'cancelled' AND oi.order_id = ?";
+    const legacySql = "SELECT NULL AS item_status FROM order_items oi WHERE 1 = 1 AND oi.order_id = ?";
+    const missingColumn = Object.assign(new Error(), {
+        code: "ER_BAD_FIELD_ERROR",
+        sqlMessage: "Unknown column 'oi.status' in 'field list'"
+    });
+    const unrelatedColumn = Object.assign(new Error(), {
+        code: "ER_BAD_FIELD_ERROR",
+        sqlMessage: "Unknown column 'oi.order_id' in 'where clause'"
+    });
+    const execute = async (query, parameters) => {
+        assert.deepEqual(parameters, [12]);
+        if (query === sql) throw missingColumn;
+        assert.equal(query, legacySql);
+        return [[{ item_status: null }]];
+    };
+    assert.deepEqual(await executeOrderItemQuery({ execute }, sql, [12]), [[{ item_status: null }]]);
+    await assert.rejects(executeOrderItemQuery({
+        execute: async () => { throw unrelatedColumn; }
+    }, sql, [12]), error => error === unrelatedColumn);
+});
 
 test("staff can complete dishes and remove only unpaid dishes from the bill", async t => {
     const session = { id: 42, status: "active", is_active: 1, table_number: 5 };
@@ -23,9 +47,9 @@ test("staff can complete dishes and remove only unpaid dishes from the bill", as
             if (query.includes("FROM payments")) return [paid ? [{ id: 1 }] : []];
             if (query.startsWith("SELECT session_id FROM orders")) return [[order]];
             if (query.startsWith("SELECT id, status FROM orders")) return [[order]];
-            if (query.startsWith("SELECT id, status FROM order_items")) {
+            if (query.startsWith("SELECT oi.id, oi.status AS item_status FROM order_items")) {
                 assert.deepEqual(values, [order.id]);
-                return [items.map(item => ({ ...item }))];
+                return [items.map(item => ({ id: item.id, item_status: item.status }))];
             }
             if (query.startsWith("UPDATE order_items")) {
                 const [status, id] = values;

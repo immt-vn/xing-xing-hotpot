@@ -1,3 +1,4 @@
+const { executeOrderItemQuery } = require("../utils/order-item-schema");
 const {
     notifyStaff
 } = require("../utils/realtime");
@@ -421,16 +422,16 @@ router.post("/", async (req, res) => {
             // Retrieve original order total
 
             const [totals] =
-                await connection.execute(`
+                await executeOrderItemQuery(connection, `
                     SELECT COALESCE(
                         SUM(quantity * unit_price),
                         0
                     ) AS total
 
-                    FROM order_items
+                    FROM order_items oi
 
                     WHERE order_id = ?
-                        AND status <> 'cancelled'
+                        AND oi.status <> 'cancelled'
 
                 `, [existingOrder.id]);
 
@@ -647,7 +648,8 @@ function formatOrderHistory(rows) {
 
         }
 
-        const status = row.status === 'cancelled' ? 'cancelled' : row.item_status;
+        const status = row.status === 'cancelled' ? 'cancelled'
+            : row.item_status ?? (row.status === 'served' ? 'completed' : 'pending');
         const subtotal = status === 'cancelled' ? 0 : Number(row.unit_price) * row.quantity;
 
         order.items.push({
@@ -692,7 +694,7 @@ router.get("/", async (req, res) => {
 
         }
 
-        const [rows] = await pool.execute(`
+        const [rows] = await executeOrderItemQuery(pool, `
             SELECT
                 o.id AS order_id,
                 o.status,
@@ -790,7 +792,7 @@ router.get("/:id", async (req, res) => {
 
         }
 
-        const [rows] = await pool.execute(`
+        const [rows] = await executeOrderItemQuery(pool, `
             SELECT
                 o.id AS order_id,
                 o.status,

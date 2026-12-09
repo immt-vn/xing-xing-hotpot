@@ -1,3 +1,4 @@
+const { executeOrderItemQuery, isMissingOrderItemStatus } = require("../utils/order-item-schema");
 
 const {
     notifyStaff,
@@ -210,7 +211,7 @@ router.get("/tables", async (req, res) => {
 
         await cleanupExpiredSessions();
 
-        const [rows] = await pool.execute(`
+        const [rows] = await executeOrderItemQuery(pool, `
             SELECT
 
                 rt.id,
@@ -1058,7 +1059,7 @@ router.get("/orders", async (req, res) => {
 
         // Retrieve the latest 100 matching orders
 
-        const [rows] = await pool.execute(`
+        const [rows] = await executeOrderItemQuery(pool, `
 
             SELECT
 
@@ -1197,7 +1198,9 @@ router.get("/orders", async (req, res) => {
 
             }
 
-            const status = order.status === 'cancelled' ? 'cancelled' : row.item_status;
+            const status = order.status === 'cancelled' ? 'cancelled'
+                : row.item_status ?? (order.status === 'served' ? 'completed' : 'pending');
+            order.canManageItems = row.item_status != null;
             const subtotal = status === 'cancelled' ? 0 : Number(row.quantity) * Number(row.unit_price);
 
             order.items.push({
@@ -1254,14 +1257,15 @@ router.get("/orders", async (req, res) => {
 // ========================================
 
 async function updateOrderItem(connection, session, order, itemId, status, reject) {
-    const [items] = await connection.execute(
-        "SELECT id, status FROM order_items WHERE order_id = ? FOR UPDATE",
+    const [items] = await executeOrderItemQuery(connection,
+        "SELECT oi.id, oi.status AS item_status FROM order_items oi WHERE oi.order_id = ? FOR UPDATE",
         [order.id]
     );
     const item = items.find(row => Number(row.id) === itemId);
     if (!item) reject(404, "Dish not found in this order.");
-    if (item.status === status) return;
-    if (order.status === "cancelled" || item.status === "cancelled") {
+    if (item.item_status === null) reject(503, "Dish controls require the order-item database migration.");
+    if (item.item_status === status) return;
+    if (order.status === "cancelled" || item.item_status === "cancelled") {
         reject(409, "This dish has already been cancelled.");
     }
     if (status === "cancelled") {
@@ -1269,10 +1273,10 @@ async function updateOrderItem(connection, session, order, itemId, status, rejec
     }
 
     await connection.execute("UPDATE order_items SET status = ? WHERE id = ?", [status, itemId]);
-    item.status = status;
-    const remaining = items.filter(row => row.status !== "cancelled");
+    item.item_status = status;
+    const remaining = items.filter(row => row.item_status !== "cancelled");
     const orderStatus = remaining.length === 0 ? "cancelled"
-        : remaining.every(row => row.status === "completed") ? "served"
+        : remaining.every(row => row.item_status === "completed") ? "served"
         : order.status;
     if (orderStatus !== order.status) {
         await connection.execute("UPDATE orders SET status = ? WHERE id = ?", [orderStatus, order.id]);
@@ -1488,10 +1492,14 @@ router.patch(["/orders/:id/status", "/orders/:id/items/:itemId/status"], async (
         if (newStatus === "cancelled") {
             await requireUnpaidActiveOrder(connection, session, reject);
         } else if (newStatus === "served") {
-            await connection.execute(
-                "UPDATE order_items SET status = 'completed' WHERE order_id = ? AND status = 'pending'",
-                [orderId]
-            );
+            try {
+                await connection.execute(
+                    "UPDATE order_items SET status = 'completed' WHERE order_id = ? AND status = 'pending'",
+                    [orderId]
+                );
+            } catch (error) {
+                if (!isMissingOrderItemStatus(error, "status")) throw error;
+            }
         }
 
         // Update order status
@@ -1927,7 +1935,7 @@ router.get("/payments/summary", async (req, res) => {
 
         // Outstanding bills
 
-        const [outstanding] = await pool.execute(`
+        const [outstanding] = await executeOrderItemQuery(pool, `
 
             SELECT
 
@@ -2130,7 +2138,7 @@ router.get("/payments/outstanding", async (req, res) => {
 
     try {
 
-        const [rows] = await pool.execute(`
+        const [rows] = await executeOrderItemQuery(pool, `
 
             SELECT
 
@@ -2561,7 +2569,7 @@ router.get(
             // ====================================
 
             const [bestSelling] =
-                await connection.execute(`
+                await executeOrderItemQuery(connection, `
 
                     SELECT
 
