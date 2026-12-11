@@ -315,8 +315,18 @@
 
             updateConnectionStatus(true);
 
+            if (currentPage === "reservations") {
+                loadReservations();
+            }
+
             scheduleRefresh();
 
+        });
+
+        socket.on("reservation:new", () => {
+            if (currentPage === "reservations") {
+                loadReservations();
+            }
         });
 
         socket.on("disconnect", async reason => {

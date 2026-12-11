@@ -90,6 +90,12 @@
                 </button>
 
                 <button class="nav-item"
+                        data-page="reservations">
+                    <span class="nav-icon" aria-hidden="true">RS</span>
+                    Reservations
+                </button>
+
+                <button class="nav-item"
                         data-page="orders">
                     <span class="nav-icon" aria-hidden="true">OR</span>
                     Orders
@@ -718,6 +724,33 @@
                 </section>
 
 
+
+                <section id="page-reservations" class="staff-page" hidden>
+                    <div class="page-heading">
+                        <div>
+                            <h1>Reservations</h1>
+                            <p>Advance booking requests in restaurant time (UTC+07:00).</p>
+                        </div>
+                        <button id="refresh-reservations" class="outline-button" type="button">
+                            Refresh Reservations
+                        </button>
+                    </div>
+                    <p id="reservation-list-status" role="status"></p>
+                    <div class="payment-table-wrapper">
+                        <table class="payment-records-table" aria-label="Reservations">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Reference</th>
+                                    <th scope="col">Visit date and time</th>
+                                    <th scope="col">Guest name</th>
+                                    <th scope="col">Phone number</th>
+                                    <th scope="col">Party size</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reservation-list"></tbody>
+                        </table>
+                    </div>
+                </section>
 
 <!-- ========================================
      PAYMENT MANAGEMENT PAGE

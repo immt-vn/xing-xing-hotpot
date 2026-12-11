@@ -15,6 +15,7 @@ const STAFF_ROOM = "staff";
 const VALID_EVENTS = new Set([
     "order:new",
     "order:updated",
+    "reservation:new",
     "staff_request:new",
     "staff_request:updated",
     "table:updated",

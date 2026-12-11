@@ -420,6 +420,42 @@
     color: var(--ink);
 }
 
+.menu-back-to-top:not([hidden]) {
+    position: fixed;
+    right: 24px;
+    bottom: 160px;
+    z-index: 90;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--gold);
+    font-size: 24px;
+    line-height: 1;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+    cursor: pointer;
+}
+
+.menu-back-to-top:hover {
+    background: var(--gold);
+    color: var(--ink);
+}
+
+.menu-back-to-top:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .menu-back-to-top:not([hidden]) {
+        right: 16px;
+        bottom: 148px;
+    }
+}
+
 
 /* ==========================
    CART DRAWER

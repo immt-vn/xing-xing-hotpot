@@ -16,6 +16,7 @@ const menuRoutes = require("./routes/menu");
 const sessionRoutes = require("./routes/sessions");
 const orderRoutes = require("./routes/orders");
 const paymentRoutes = require("./routes/payments");
+const reservationRoutes = require("./routes/reservations");
 const app = express();
 if (process.env.NODE_ENV === "production") {
     app.set("trust proxy", 1);
@@ -99,6 +100,7 @@ app.use("/api/menu", menuRoutes);
 app.use("/api/sessions", sessionRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/reservations", reservationRoutes);
 app.use("/api/staff/auth", staffAuthRoutes);
 app.use("/api/staff", staffRoutes);
 app.use("/api/requests", staffRequestRoutes);

@@ -564,3 +564,68 @@ async function initializeQRTable() {
 // Initialize automatic QR table detection
 
 initializeQRTable();
+
+const reservationDialog = document.getElementById("reservation-dialog");
+const reservationForm = document.getElementById("reservation-form");
+const reservationError = document.getElementById("reservation-error");
+const reservationSuccess = document.getElementById("reservation-success");
+const reservationSubmit = reservationForm.querySelector('button[type="submit"]');
+const reservationClose = document.getElementById("close-reservation");
+const reservationDone = document.getElementById("finish-reservation");
+
+document.getElementById("open-reservation").addEventListener("click", () => {
+    const today = new Date(Date.now() + 7 * 60 * 60 * 1000);
+    document.getElementById("reservation-date").min = today.toISOString().slice(0, 10);
+    reservationForm.hidden = false;
+    reservationError.hidden = true;
+    reservationSuccess.hidden = true;
+    reservationDone.hidden = true;
+    reservationSuccess.textContent = "";
+    reservationDialog.setAttribute("aria-labelledby", "reservation-title");
+    reservationDialog.showModal();
+});
+
+reservationClose.addEventListener("click", () => reservationDialog.close());
+reservationDone.addEventListener("click", () => reservationDialog.close());
+reservationDialog.addEventListener("cancel", event => {
+    if (reservationSubmit.disabled) {
+        event.preventDefault();
+    }
+});
+
+reservationForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (reservationSubmit.disabled) {
+        return;
+    }
+
+    const details = Object.fromEntries(new FormData(reservationForm));
+    details.partySize = Number(details.partySize);
+    reservationError.hidden = true;
+    reservationSubmit.disabled = true;
+    reservationClose.disabled = true;
+
+    try {
+        const { id } = await apiRequest("/api/reservations", {
+            method: "POST",
+            body: JSON.stringify(details)
+        });
+
+        reservationForm.reset();
+        reservationForm.hidden = true;
+        reservationSuccess.textContent =
+            `Reservation request #${id} received. Staff will use your phone number to follow up.`;
+        reservationSuccess.hidden = false;
+        reservationDone.hidden = false;
+        reservationDialog.setAttribute("aria-labelledby", "reservation-success");
+        reservationSuccess.focus();
+    } catch (error) {
+        reservationError.textContent = error.status
+            ? error.message
+            : "Unable to submit your reservation. Please try again.";
+        reservationError.hidden = false;
+    } finally {
+        reservationSubmit.disabled = false;
+        reservationClose.disabled = false;
+    }
+});

@@ -557,7 +557,8 @@
    TABLE DIALOG
 ========================= */
 
-#table-dialog {
+#table-dialog,
+#reservation-dialog {
     position: fixed;
     inset: 0;
     margin: auto;
@@ -572,18 +573,21 @@
     border: 1px solid var(--gold);
 }
 
-#table-dialog::backdrop {
+#table-dialog::backdrop,
+#reservation-dialog::backdrop {
     background: rgba(23, 25, 31, 0.75);
     backdrop-filter: blur(5px);
 }
 
-#table-form {
+#table-form,
+#reservation-form:not([hidden]) {
     display: flex;
     flex-direction: column;
     gap: 16px;
 }
 
-#table-form h2 {
+#table-form h2,
+#reservation-title {
     font-size: 36px;
 }
 
@@ -592,7 +596,8 @@
 }
 
 #table-form input,
-#table-form select {
+#table-form select,
+#reservation-form input {
     width: 100%;
     min-height: 48px;
     padding: 10px;
@@ -600,7 +605,8 @@
     border: 1px solid var(--gold);
 }
 
-#close-dialog {
+#close-dialog,
+#close-reservation {
     position: absolute;
     top: 8px;
     right: 16px;
@@ -609,6 +615,19 @@
     border: none;
 }
 
+.reservation-date-time {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+    gap: 12px;
+}
+
+#reservation-success {
+    margin-bottom: 16px;
+}
+
+#finish-reservation[hidden] {
+    display: none;
+}
 
 /* =========================
    RESPONSIVE DESIGN

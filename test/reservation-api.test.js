@@ -1,0 +1,75 @@
+const assert = require("node:assert/strict");
+const { test } = require("node:test");
+const express = require("express");
+const cookieParser = require("cookie-parser");
+
+test("advance reservations are saved and listed for authenticated staff only", async t => {
+    const reservations = [];
+    const dbPath = require.resolve("../db");
+    require.cache[dbPath] = {
+        id: dbPath,
+        filename: dbPath,
+        loaded: true,
+        exports: {
+            async execute(sql, params) {
+                if (sql.includes("INSERT INTO reservations")) {
+                    const [guest_name, phone, party_size, visit] = params;
+                    const id = reservations.length + 1;
+                    reservations.push({
+                        id, guest_name, phone, party_size,
+                        reserved_for: visit.slice(0, 16)
+                    });
+                    return [{ insertId: id }];
+                }
+                if (sql.includes("FROM staff_sessions")) {
+                    return [[{ id: 1, role: "staff" }]];
+                }
+                assert.match(sql, /FROM reservations/);
+                return [reservations];
+            }
+        }
+    };
+
+    const app = express();
+    app.use(express.json(), cookieParser());
+    app.use("/api/reservations", require("../routes/reservations"));
+    const server = app.listen(0, "127.0.0.1");
+    t.after(() => new Promise(resolve => server.close(resolve)));
+    await new Promise(resolve => server.once("listening", resolve));
+    const url = `http://127.0.0.1:${server.address().port}/api/reservations`;
+    const date = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+    const booking = {
+        guestName: "Lin Chen",
+        phone: "+84 123 456 789",
+        partySize: 4,
+        date,
+        time: "18:30"
+    };
+    const submit = details => fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(details)
+    });
+
+    assert.equal((await submit({ ...booking, date: "2020-01-01" })).status, 400);
+    assert.equal((await submit({ ...booking, date: "2099-02-30" })).status, 400);
+    assert.equal((await submit({ ...booking, partySize: 0 })).status, 400);
+    assert.equal(reservations.length, 0);
+
+    const created = await submit(booking);
+    assert.equal(created.status, 201);
+    assert.deepEqual((await created.json()).data, { id: 1 });
+    assert.equal((await fetch(url)).status, 401);
+
+    const staffList = await fetch(url, {
+        headers: { Cookie: `xing_staff_session=${"a".repeat(64)}` }
+    });
+    assert.equal(staffList.status, 200);
+    assert.deepEqual((await staffList.json()).data, [{
+        id: 1,
+        guest_name: booking.guestName,
+        phone: booking.phone,
+        party_size: booking.partySize,
+        reserved_for: `${date} 18:30`
+    }]);
+});

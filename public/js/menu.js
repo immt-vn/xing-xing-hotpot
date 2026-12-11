@@ -955,6 +955,21 @@ async function initializeMenuPage() {
 }
 initializeMenuPage();
 
+const backToTopButton = document.getElementById("menu-back-to-top");
+const menuBrandLink = document.querySelector(".menu-header .brand");
+
+function updateBackToTopVisibility() {
+    backToTopButton.hidden = window.scrollY < 300;
+}
+
+backToTopButton.addEventListener("click", () => {
+    menuBrandLink.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+});
+
+window.addEventListener("scroll", updateBackToTopVisibility, { passive: true });
+window.addEventListener("pageshow", updateBackToTopVisibility);
+updateBackToTopVisibility();
 
 // ========================================
 // CUSTOMER MENU UPDATE NOTIFICATION

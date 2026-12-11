@@ -90,8 +90,11 @@
                 </p>
 
                 <div class="hero-actions">
-                    <button class="btn btn-primary" data-open-table>
+                    <button type="button" class="btn btn-primary" id="open-reservation">
                         Reserve Your Table
+                    </button>
+                    <button type="button" class="btn btn-ghost" data-open-table>
+                        Order Now
                     </button>
                 </div>
 
@@ -352,6 +355,39 @@
         </small>
 
     </footer>
+
+    <dialog id="reservation-dialog" aria-labelledby="reservation-title">
+        <form id="reservation-form">
+            <button type="button" id="close-reservation" aria-label="Close reservation form">
+                &times;
+            </button>
+            <h2 id="reservation-title">Reserve Your Table</h2>
+            <p>Request a table in advance. Dates and times use restaurant time (UTC+07:00).</p>
+
+            <label for="reservation-name">Full name</label>
+            <input id="reservation-name" name="guestName" autocomplete="name" maxlength="100" required>
+
+            <label for="reservation-phone">Phone number</label>
+            <input type="tel" id="reservation-phone" name="phone" autocomplete="tel" maxlength="30" required>
+
+            <label for="reservation-guests">Party size</label>
+            <input type="number" id="reservation-guests" name="partySize" min="1" max="20" value="2" required>
+
+            <div class="reservation-date-time">
+                <label for="reservation-date">Date
+                    <input type="date" id="reservation-date" name="date" required>
+                </label>
+                <label for="reservation-time">Time
+                    <input type="time" id="reservation-time" name="time" required>
+                </label>
+            </div>
+
+            <p id="reservation-error" class="access-code-error" role="alert" hidden></p>
+            <button type="submit" class="btn btn-primary">Request Reservation</button>
+        </form>
+        <p id="reservation-success" tabindex="-1" role="status" hidden></p>
+        <button type="button" id="finish-reservation" class="btn btn-primary" hidden>Done</button>
+    </dialog>
 
     <!-- TABLE SELECTION POPUP -->
     <dialog id="table-dialog">

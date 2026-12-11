@@ -24,6 +24,8 @@ const pageTitles = {
 
     tables: "Table Management",
 
+    reservations: "Reservations",
+
     orders: "Orders",
 
     requests: "Staff Requests",
@@ -261,6 +263,9 @@ function navigateTo(page) {
     if (page === "orders") {
         loadStaffOrders();
     }
+    if (page === "reservations") {
+        loadReservations();
+    }
     if (page === "requests") {
         loadStaffRequests();
     }
@@ -284,6 +289,52 @@ function navigateTo(page) {
     }
 
 }
+
+let reservationRequest = 0;
+
+async function loadReservations() {
+    const request = ++reservationRequest;
+    const status = document.getElementById("reservation-list-status");
+    const list = document.getElementById("reservation-list");
+    status.textContent = "Loading reservations...";
+
+    try {
+        const reservations = await staffApiRequest("/api/reservations");
+        if (request !== reservationRequest) {
+            return;
+        }
+
+        const rows = reservations.map(reservation => {
+            const row = document.createElement("tr");
+            const values = [
+                `#${reservation.id}`,
+                reservation.reserved_for,
+                reservation.guest_name,
+                reservation.phone,
+                reservation.party_size
+            ];
+
+            for (const value of values) {
+                row.insertCell().textContent = value;
+            }
+
+            return row;
+        });
+        list.replaceChildren(...rows);
+        status.textContent = rows.length ? "" : "No reservations yet.";
+    } catch (error) {
+        if (request === reservationRequest) {
+            list.replaceChildren();
+            status.textContent = error.message;
+            if (error.status === 401) {
+                handleStaffError(error);
+            }
+        }
+    }
+}
+
+document.getElementById("refresh-reservations")
+    .addEventListener("click", loadReservations);
 
 document.querySelectorAll(".nav-item")
     .forEach(button => {
