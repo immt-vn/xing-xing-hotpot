@@ -2,6 +2,29 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const express = require("express");
 const cookieParser = require("cookie-parser");
+const { ensureReservationSchema } = require("../utils/reservation-schema");
+
+test("startup creates a missing reservations table without rerunning the migration", async () => {
+    let tableExists = false;
+    let migrations = 0;
+    const pool = {
+        async execute(sql) {
+            assert.equal(sql, "SELECT id FROM reservations LIMIT 0");
+            if (!tableExists) {
+                throw Object.assign(new Error("Missing table"), { code: "ER_NO_SUCH_TABLE" });
+            }
+        },
+        async query(sql) {
+            assert.match(sql, /CREATE TABLE IF NOT EXISTS reservations/);
+            tableExists = true;
+            migrations += 1;
+        }
+    };
+
+    await ensureReservationSchema(pool);
+    await ensureReservationSchema(pool);
+    assert.equal(migrations, 1);
+});
 
 test("advance reservations are saved and listed for authenticated staff only", async t => {
     const reservations = [];
@@ -54,6 +77,8 @@ test("advance reservations are saved and listed for authenticated staff only", a
     assert.equal((await submit({ ...booking, date: "2020-01-01" })).status, 400);
     assert.equal((await submit({ ...booking, date: "2099-02-30" })).status, 400);
     assert.equal((await submit({ ...booking, partySize: 0 })).status, 400);
+    assert.equal((await submit({ ...booking, time: "09:59" })).status, 400);
+    assert.equal((await submit({ ...booking, time: "22:00" })).status, 400);
     assert.equal(reservations.length, 0);
 
     const created = await submit(booking);

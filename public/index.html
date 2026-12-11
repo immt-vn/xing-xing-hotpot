@@ -350,6 +350,9 @@
             Good food. Good restaurant. A little starlight.
         </p>
 
+        <p>Opening hours · Monday–Sunday, 10:00 AM–10:00 PM</p>
+        <p>Contact us · <a href="tel:0948551000">0948551000</a></p>
+
         <small>
             &copy; 2026 Xing Xing Hotpot House.
         </small>
@@ -362,7 +365,7 @@
                 &times;
             </button>
             <h2 id="reservation-title">Reserve Your Table</h2>
-            <p>Request a table in advance. Dates and times use restaurant time (UTC+07:00).</p>
+            <p>Open daily from 10:00 AM to 10:00 PM (UTC+07:00).</p>
 
             <label for="reservation-name">Full name</label>
             <input id="reservation-name" name="guestName" autocomplete="name" maxlength="100" required>
@@ -378,7 +381,8 @@
                     <input type="date" id="reservation-date" name="date" required>
                 </label>
                 <label for="reservation-time">Time
-                    <input type="time" id="reservation-time" name="time" required>
+                    <input type="time" id="reservation-time" name="time"
+                           min="10:00" max="21:59" required>
                 </label>
             </div>
 

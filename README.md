@@ -28,8 +28,9 @@ CREATE DATABASE xing_xing_hotpot
 The schema and seed scripts only create tables and seed data in the currently
 selected database.
 
-For an existing database, run `database/add-reservations.sql` against the
-configured schema to enable advance table booking.
+On startup the server creates the reservations table if it is missing.
+If your database user cannot create tables, apply
+`database/add-reservations.sql` once with a database account that can.
 
 ## Deploy with Render and Filess
 

@@ -47,6 +47,13 @@ router.post("/", bookingLimiter, async (req, res) => {
         });
     }
 
+    if (time < "10:00" || time >= "22:00") {
+        return res.status(400).json({
+            success: false,
+            message: "Choose an arrival time from 10:00 AM until before 10:00 PM."
+        });
+    }
+
     try {
         const [result] = await pool.execute(
             `INSERT INTO reservations (guest_name, phone, party_size, reserved_for)
@@ -60,7 +67,7 @@ router.post("/", bookingLimiter, async (req, res) => {
         console.error("Unable to save reservation:", error.code);
         res.status(500).json({
             success: false,
-            message: "Unable to save your reservation. Please try again."
+            message: "Online booking is unavailable. Please call 0948551000 to reserve a table."
         });
     }
 });

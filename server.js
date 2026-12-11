@@ -17,6 +17,7 @@ const sessionRoutes = require("./routes/sessions");
 const orderRoutes = require("./routes/orders");
 const paymentRoutes = require("./routes/payments");
 const reservationRoutes = require("./routes/reservations");
+const { ensureReservationSchema } = require("./utils/reservation-schema");
 const app = express();
 if (process.env.NODE_ENV === "production") {
     app.set("trust proxy", 1);
@@ -196,6 +197,15 @@ async function startServer() {
         console.log(
             "MySQL connected successfully!"
         );
+
+        try {
+            await ensureReservationSchema(pool);
+        } catch (error) {
+            console.error(
+                "Reservations could not be initialized. Apply database/add-reservations.sql:",
+                error.code || error.message
+            );
+        }
 
         await runSessionCleanup();
 

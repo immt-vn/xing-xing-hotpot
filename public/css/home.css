@@ -548,6 +548,7 @@
     margin-block: 20px;
 }
 
+.footer a,
 .footer small {
     color: var(--gold);
 }
