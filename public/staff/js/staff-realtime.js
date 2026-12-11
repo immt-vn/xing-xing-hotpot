@@ -82,6 +82,10 @@
 
         try {
 
+            if (currentPage === "reservations") {
+                await loadReservations();
+            }
+
             await refreshDashboardData();
 
             if (currentPage === "orders") {
@@ -315,15 +319,14 @@
 
             updateConnectionStatus(true);
 
-            if (currentPage === "reservations") {
-                loadReservations();
-            }
-
             scheduleRefresh();
 
         });
 
         socket.on("reservation:new", () => {
+            playNotification();
+            showDashboardMessage("A new table reservation has arrived.");
+
             if (currentPage === "reservations") {
                 loadReservations();
             }

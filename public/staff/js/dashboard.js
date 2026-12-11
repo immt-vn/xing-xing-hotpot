@@ -299,7 +299,7 @@ async function loadReservations() {
     status.textContent = "Loading reservations...";
 
     try {
-        const reservations = await staffApiRequest("/api/reservations");
+        const reservations = await staffApiRequest("/api/staff/reservations");
         if (request !== reservationRequest) {
             return;
         }

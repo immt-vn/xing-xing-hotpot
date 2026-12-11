@@ -55,11 +55,15 @@ test("advance reservations are saved and listed for authenticated staff only", a
 
     const app = express();
     app.use(express.json(), cookieParser());
-    app.use("/api/reservations", require("../routes/reservations"));
+    const { publicRouter, staffRouter } = require("../routes/reservations");
+    app.use("/api/reservations", publicRouter);
+    app.use("/api/staff/reservations", staffRouter);
     const server = app.listen(0, "127.0.0.1");
     t.after(() => new Promise(resolve => server.close(resolve)));
     await new Promise(resolve => server.once("listening", resolve));
-    const url = `http://127.0.0.1:${server.address().port}/api/reservations`;
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const url = `${origin}/api/reservations`;
+    const staffUrl = `${origin}/api/staff/reservations`;
     const date = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
     const booking = {
         guestName: "Lin Chen",
@@ -84,9 +88,10 @@ test("advance reservations are saved and listed for authenticated staff only", a
     const created = await submit(booking);
     assert.equal(created.status, 201);
     assert.deepEqual((await created.json()).data, { id: 1 });
-    assert.equal((await fetch(url)).status, 401);
+    assert.equal((await fetch(url)).status, 404);
+    assert.equal((await fetch(staffUrl)).status, 401);
 
-    const staffList = await fetch(url, {
+    const staffList = await fetch(staffUrl, {
         headers: { Cookie: `xing_staff_session=${"a".repeat(64)}` }
     });
     assert.equal(staffList.status, 200);

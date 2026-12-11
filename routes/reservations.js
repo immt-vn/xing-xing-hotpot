@@ -4,7 +4,8 @@ const pool = require("../db");
 const { requireStaff } = require("../middleware/require-staff");
 const { notifyStaff } = require("../utils/realtime");
 
-const router = express.Router();
+const publicRouter = express.Router();
+const staffRouter = express.Router();
 const bookingLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 10,
@@ -13,7 +14,7 @@ const bookingLimiter = rateLimit({
     message: { success: false, message: "Too many booking attempts. Please try again later." }
 });
 
-router.post("/", bookingLimiter, async (req, res) => {
+publicRouter.post("/", bookingLimiter, async (req, res) => {
     const { guestName, phone, partySize, date, time } = req.body || {};
     const name = typeof guestName === "string" ? guestName.trim() : "";
     const contact = typeof phone === "string" ? phone.trim() : "";
@@ -72,7 +73,7 @@ router.post("/", bookingLimiter, async (req, res) => {
     }
 });
 
-router.get("/", requireStaff, async (req, res) => {
+staffRouter.get("/", requireStaff, async (req, res) => {
     res.set("Cache-Control", "no-store");
 
     try {
@@ -89,4 +90,4 @@ router.get("/", requireStaff, async (req, res) => {
     }
 });
 
-module.exports = router;
+module.exports = { publicRouter, staffRouter };
