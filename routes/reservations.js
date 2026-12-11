@@ -1,7 +1,7 @@
 const express = require("express");
 const { rateLimit } = require("express-rate-limit");
 const pool = require("../db");
-const { requireStaff } = require("../middleware/require-staff");
+const { requireSameOrigin, requireStaff } = require("../middleware/require-staff");
 const { notifyStaff } = require("../utils/realtime");
 
 const publicRouter = express.Router();
@@ -13,6 +13,26 @@ const bookingLimiter = rateLimit({
     legacyHeaders: false,
     message: { success: false, message: "Too many booking attempts. Please try again later." }
 });
+
+function validateVisit(date, time) {
+    // Booking times are entered and displayed in restaurant time (UTC+07:00).
+    const visit = typeof date === "string" && typeof time === "string"
+        ? `${date}T${time}`
+        : "";
+    const arrival = Date.parse(`${visit}:00+07:00`);
+    if (
+        !/^[1-9]\d{3}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/.test(visit) ||
+        !Number.isFinite(arrival) ||
+        new Date(arrival + 7 * 60 * 60 * 1000).toISOString().slice(0, 16) !== visit ||
+        arrival <= Date.now()
+    ) {
+        return "Choose a valid date and time in the future (restaurant time).";
+    }
+
+    if (time < "10:00" || time >= "22:00") {
+        return "Choose an arrival time from 10:00 AM until before 10:00 PM.";
+    }
+}
 
 publicRouter.post("/", bookingLimiter, async (req, res) => {
     const { guestName, phone, partySize, date, time } = req.body || {};
@@ -31,28 +51,9 @@ publicRouter.post("/", bookingLimiter, async (req, res) => {
         });
     }
 
-    // Booking times are entered and displayed in restaurant time (UTC+07:00).
-    const visit = typeof date === "string" && typeof time === "string"
-        ? `${date}T${time}`
-        : "";
-    const arrival = Date.parse(`${visit}:00+07:00`);
-    if (
-        !/^[1-9]\d{3}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/.test(visit) ||
-        !Number.isFinite(arrival) ||
-        new Date(arrival + 7 * 60 * 60 * 1000).toISOString().slice(0, 16) !== visit ||
-        arrival <= Date.now()
-    ) {
-        return res.status(400).json({
-            success: false,
-            message: "Choose a valid date and time in the future (restaurant time)."
-        });
-    }
-
-    if (time < "10:00" || time >= "22:00") {
-        return res.status(400).json({
-            success: false,
-            message: "Choose an arrival time from 10:00 AM until before 10:00 PM."
-        });
+    const visitError = validateVisit(date, time);
+    if (visitError) {
+        return res.status(400).json({ success: false, message: visitError });
     }
 
     try {
@@ -73,12 +74,15 @@ publicRouter.post("/", bookingLimiter, async (req, res) => {
     }
 });
 
-staffRouter.get("/", requireStaff, async (req, res) => {
+staffRouter.use(requireStaff, requireSameOrigin);
+
+staffRouter.get("/", async (req, res) => {
     res.set("Cache-Control", "no-store");
 
     try {
         const [rows] = await pool.execute(
             `SELECT id, guest_name, phone, party_size,
+                    completed_at IS NOT NULL AS completed,
                     DATE_FORMAT(reserved_for, '%Y-%m-%d %H:%i') AS reserved_for
                FROM reservations
               ORDER BY reserved_for, id`
@@ -87,6 +91,68 @@ staffRouter.get("/", requireStaff, async (req, res) => {
     } catch (error) {
         console.error("Unable to load reservations:", error.code);
         res.status(500).json({ success: false, message: "Unable to load reservations." });
+    }
+});
+
+staffRouter.param("id", (req, res, next, value) => {
+    const id = Number(value);
+    if (!/^\d+$/.test(value) || id < 1 || id > 4294967295) {
+        return res.status(400).json({ success: false, message: "Invalid reservation reference." });
+    }
+
+    req.reservationId = id;
+    next();
+});
+
+async function updateReservation(req, res) {
+    const deleting = req.method === "DELETE";
+    try {
+        const [result] = await pool.execute(
+            deleting
+                ? "DELETE FROM reservations WHERE id = ?"
+                : "UPDATE reservations SET completed_at = COALESCE(completed_at, UTC_TIMESTAMP()) WHERE id = ?",
+            [req.reservationId]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ success: false, message: "Reservation no longer exists." });
+        }
+
+        res.json({ success: true });
+        void notifyStaff("reservation:updated");
+    } catch (error) {
+        console.error("Unable to update reservation:", error.code);
+        res.status(500).json({ success: false, message: "Unable to update the reservation." });
+    }
+}
+
+staffRouter.patch("/:id/complete", updateReservation);
+staffRouter.delete("/:id", updateReservation);
+
+staffRouter.patch("/:id/reschedule", async (req, res) => {
+    const { date, time } = req.body || {};
+    const visitError = validateVisit(date, time);
+    if (visitError) {
+        return res.status(400).json({ success: false, message: visitError });
+    }
+
+    try {
+        const [result] = await pool.execute(
+            "UPDATE reservations SET reserved_for = ? WHERE id = ? AND completed_at IS NULL",
+            [`${date} ${time}:00`, req.reservationId]
+        );
+        if (result.affectedRows === 0) {
+            return res.status(409).json({
+                success: false,
+                message: "This reservation was completed or removed. Refresh the list to see its current status."
+            });
+        }
+
+        res.json({ success: true });
+        void notifyStaff("reservation:updated");
+    } catch (error) {
+        console.error("Unable to reschedule reservation:", error.code);
+        res.status(500).json({ success: false, message: "Unable to reschedule the reservation." });
     }
 });
 

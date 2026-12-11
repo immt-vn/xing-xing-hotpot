@@ -332,6 +332,12 @@
             }
         });
 
+        socket.on("reservation:updated", () => {
+            if (currentPage === "reservations") {
+                loadReservations();
+            }
+        });
+
         socket.on("disconnect", async reason => {
 
             updateConnectionStatus(false);

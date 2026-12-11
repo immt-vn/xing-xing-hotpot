@@ -291,6 +291,90 @@ function navigateTo(page) {
 }
 
 let reservationRequest = 0;
+const pendingReservationChanges = new Set();
+const rescheduleDialog = document.getElementById("reschedule-dialog");
+const rescheduleForm = document.getElementById("reschedule-form");
+const rescheduleError = document.getElementById("reschedule-error");
+const rescheduleSave = rescheduleForm.querySelector('button[type="submit"]');
+const rescheduleCancel = document.getElementById("cancel-reschedule");
+
+function openRescheduleDialog(reservation) {
+    const [date, time] = reservation.reserved_for.split(" ");
+    const dateInput = rescheduleForm.elements.date;
+    dateInput.min = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    dateInput.value = date;
+    rescheduleForm.elements.time.value = time;
+    rescheduleForm.dataset.reservationId = reservation.id;
+    document.getElementById("reschedule-title").textContent = `Reschedule reservation #${reservation.id}`;
+    rescheduleError.hidden = true;
+    rescheduleDialog.showModal();
+}
+
+rescheduleCancel.addEventListener("click", () => rescheduleDialog.close());
+rescheduleDialog.addEventListener("cancel", event => {
+    if (rescheduleSave.disabled) {
+        event.preventDefault();
+    }
+});
+
+rescheduleForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (rescheduleSave.disabled) {
+        return;
+    }
+
+    const id = Number(rescheduleForm.dataset.reservationId);
+    rescheduleSave.disabled = true;
+    rescheduleCancel.disabled = true;
+    rescheduleError.hidden = true;
+
+    try {
+        await staffApiRequest(`/api/staff/reservations/${id}/reschedule`, {
+            method: "PATCH",
+            body: JSON.stringify(Object.fromEntries(new FormData(rescheduleForm)))
+        });
+        rescheduleDialog.close();
+        showDashboardMessage("Reservation rescheduled.");
+        document.getElementById("refresh-reservations").focus();
+        await loadReservations();
+    } catch (error) {
+        rescheduleError.textContent = error.message;
+        rescheduleError.hidden = false;
+        if (error.status === 401) {
+            handleStaffError(error);
+        }
+    } finally {
+        rescheduleSave.disabled = false;
+        rescheduleCancel.disabled = false;
+    }
+});
+
+async function changeReservation(id, deleting, buttons) {
+    if (pendingReservationChanges.has(id)) {
+        return;
+    }
+    if (deleting && !confirm(`Permanently delete reservation #${id}?`)) {
+        return;
+    }
+
+    pendingReservationChanges.add(id);
+    for (const button of buttons) {
+        button.disabled = true;
+    }
+
+    try {
+        const url = `/api/staff/reservations/${id}`;
+        await staffApiRequest(deleting ? url : `${url}/complete`, {
+            method: deleting ? "DELETE" : "PATCH"
+        });
+        showDashboardMessage(deleting ? "Reservation deleted." : "Reservation marked as completed.");
+    } catch (error) {
+        handleStaffError(error);
+    } finally {
+        pendingReservationChanges.delete(id);
+        await loadReservations();
+    }
+}
 
 async function loadReservations() {
     const request = ++reservationRequest;
@@ -311,13 +395,41 @@ async function loadReservations() {
                 reservation.reserved_for,
                 reservation.guest_name,
                 reservation.phone,
-                reservation.party_size
+                reservation.party_size,
+                reservation.completed ? "Completed" : "Pending"
             ];
 
             for (const value of values) {
                 row.insertCell().textContent = value;
             }
 
+            const actions = row.insertCell();
+            const controls = document.createElement("div");
+            controls.className = "reservation-actions";
+            const buttons = [];
+            const availableActions = reservation.completed
+                ? ["Delete"]
+                : ["Reschedule", "Mark complete", "Delete"];
+
+            for (const label of availableActions) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "outline-button";
+                button.textContent = label;
+                button.setAttribute("aria-label", `${label} reservation #${reservation.id}`);
+                button.disabled = pendingReservationChanges.has(reservation.id);
+                button.addEventListener("click", () => {
+                    if (label === "Reschedule") {
+                        openRescheduleDialog(reservation);
+                    } else {
+                        changeReservation(reservation.id, label === "Delete", buttons);
+                    }
+                });
+                controls.append(button);
+                buttons.push(button);
+            }
+
+            actions.append(controls);
             return row;
         });
         list.replaceChildren(...rows);

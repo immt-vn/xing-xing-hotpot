@@ -745,11 +745,30 @@
                                     <th scope="col">Guest name</th>
                                     <th scope="col">Phone number</th>
                                     <th scope="col">Party size</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="reservation-list"></tbody>
                         </table>
                     </div>
+                    <dialog id="reschedule-dialog" class="reschedule-dialog"
+                            aria-labelledby="reschedule-title">
+                        <form id="reschedule-form">
+                            <h2 id="reschedule-title">Reschedule reservation</h2>
+                            <p>Choose a date and arrival time (UTC+07:00).</p>
+                            <label for="reschedule-date">Date</label>
+                            <input type="date" id="reschedule-date" name="date" required>
+                            <label for="reschedule-time">Time</label>
+                            <input type="time" id="reschedule-time" name="time"
+                                   min="10:00" max="21:59" required>
+                            <p id="reschedule-error" role="alert" hidden></p>
+                            <div class="reservation-actions">
+                                <button type="submit" class="outline-button">Save changes</button>
+                                <button type="button" class="outline-button" id="cancel-reschedule">Cancel</button>
+                            </div>
+                        </form>
+                    </dialog>
                 </section>
 
 <!-- ========================================

@@ -235,5 +235,6 @@ CREATE TABLE IF NOT EXISTS reservations (
     phone VARCHAR(30) NOT NULL,
     party_size TINYINT UNSIGNED NOT NULL,
     reserved_for DATETIME NOT NULL,
+    completed_at DATETIME DEFAULT NULL,
     INDEX reservations_by_visit (reserved_for, id)
 ) DEFAULT CHARSET=utf8mb4;

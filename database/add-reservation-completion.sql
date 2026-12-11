@@ -1,0 +1,1 @@
+ALTER TABLE reservations ADD COLUMN completed_at DATETIME DEFAULT NULL;

@@ -1670,6 +1670,42 @@ button:disabled {
 
 /* PAYMENT HISTORY */
 
+.reservation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.reschedule-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    max-width: min(420px, 92vw);
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+}
+
+.reschedule-dialog::backdrop {
+    background: rgb(0 0 0 / 55%);
+}
+
+.reschedule-dialog form {
+    display: grid;
+    gap: 12px;
+}
+
+.reschedule-dialog input {
+    min-height: 44px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    font: inherit;
+}
+
+#reschedule-error {
+    color: var(--burgundy);
+}
+
 .payment-table-wrapper {
 
     width: 100%;

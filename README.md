@@ -31,6 +31,10 @@ selected database.
 On startup the server creates the reservations table if it is missing.
 If your database user cannot create tables, apply
 `database/add-reservations.sql` once with a database account that can.
+Startup also adds the completion column to existing reservations tables.
+If the database user cannot alter tables, apply
+`database/add-reservation-completion.sql` once to an existing table that lacks
+the column.
 
 ## Deploy with Render and Filess
 

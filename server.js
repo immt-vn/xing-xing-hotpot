@@ -203,7 +203,7 @@ async function startServer() {
             await ensureReservationSchema(pool);
         } catch (error) {
             console.error(
-                "Reservations could not be initialized. Apply database/add-reservations.sql:",
+                "Reservations could not be initialized. Check the reservations migrations in database/:",
                 error.code || error.message
             );
         }

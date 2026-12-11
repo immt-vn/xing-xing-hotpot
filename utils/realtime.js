@@ -16,6 +16,7 @@ const VALID_EVENTS = new Set([
     "order:new",
     "order:updated",
     "reservation:new",
+    "reservation:updated",
     "staff_request:new",
     "staff_request:updated",
     "table:updated",
