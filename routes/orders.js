@@ -2,6 +2,7 @@ const { BILLABLE_ORDER_ITEM, ORDER_ITEM_STATUS, ORDER_ITEM_CUSTOMIZATION, resolv
 const {
     notifyStaff
 } = require("../utils/realtime");
+const drinkOptions = require("../utils/drink-options");
 const express = require("express");
 const pool = require("../db");
 const {
@@ -124,6 +125,16 @@ async function validateItems(connection, items) {
         const food = rows[0];
 
         let customization = null;
+        const drinks = drinkOptions(food);
+
+        if (drinks) {
+            if (!drinks.includes(item.drink)) {
+                throw apiError(400, "Please select a valid soft drink.");
+            }
+            customization = { drink: item.drink };
+        } else if (item.drink !== undefined) {
+            throw apiError(400, "This item does not support drink selection.");
+        }
 
 
         // Validate Duo Pot customization

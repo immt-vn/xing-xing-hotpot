@@ -114,6 +114,12 @@ function initializeCart() {
                 return false;
             }
 
+            if (food.drinkOptions) {
+                return food.drinkOptions.includes(item.drink);
+            }
+
+            if (item.drink !== undefined) return false;
+
             if (!food.requiresSoupSelection) {
                 return true;
             }
@@ -193,6 +199,9 @@ function addToCart(id, quantity = 1, options = {}) {
         return false;
     }
 
+    const drink = food.drinkOptions ? options.drink : undefined;
+    if (food.drinkOptions && !food.drinkOptions.includes(drink)) return;
+
     const soups = food.requiresSoupSelection
         ? options.soups
         : undefined;
@@ -213,6 +222,7 @@ function addToCart(id, quantity = 1, options = {}) {
 
     const existingItem = cart.find(item =>
         item.id === id &&
+        item.drink === drink &&
         JSON.stringify(item.soups || []) ===
             JSON.stringify(soups || [])
     );
@@ -226,6 +236,7 @@ function addToCart(id, quantity = 1, options = {}) {
         cart.push({
             id: id,
             quantity: Math.min(quantity, 99),
+            ...(drink ? { drink } : {}),
             ...(soups ? { soups } : {})
         });
     }
@@ -415,6 +426,10 @@ function renderCart() {
                     <p class="cart-item-price">
                         ${formatPrice(food.price * item.quantity)}
                     </p>
+
+                    ${item.drink ? `
+                        <p class="cart-item-soups">Drink: ${escapeHTML(item.drink)}</p>
+                    ` : ""}
 
                     ${selectedSoups.length ? `
                         <p class="cart-item-soups">
@@ -624,6 +639,7 @@ function createOrderItemsSnapshot() {
 
         quantity: item.quantity,
 
+        ...(item.drink ? { drink: item.drink } : {}),
         ...(item.soups
             ? { soups: [...item.soups] }
             : {})

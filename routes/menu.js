@@ -1,4 +1,5 @@
 
+const drinkOptions = require("../utils/drink-options");
 const express = require("express");
 const pool = require("../db");
 
@@ -19,6 +20,7 @@ function formatFood(row) {
         image: row.image,
         description: row.description,
         portion: row.portion,
+        drinkOptions: drinkOptions(row),
         cookTime: row.cook_time,
         spicy: Boolean(row.spicy),
         vegetarian: Boolean(row.vegetarian),

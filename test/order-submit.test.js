@@ -53,8 +53,8 @@ const connection = {
 
         if (query.includes("FROM menu_items")) {
             return [[{
-                id: 4,
-                name: "Premium Wagyu Beef",
+                id: params[0],
+                name: params[0] === 27 ? "Soft Drinks" : "Premium Wagyu Beef",
                 price: 199000,
                 requires_soup_selection: 0
             }], []];
@@ -116,7 +116,7 @@ console.error = () => {};
 
 let server;
 
-async function postOrder() {
+async function postOrder(items = [{ id: 4, quantity: 2 }]) {
     if (!server) {
         server = app.listen(0);
         await new Promise(resolve =>
@@ -136,7 +136,7 @@ async function postOrder() {
                 expectedSessionId: 7,
                 idempotencyKey:
                     "00000000-0000-4000-8000-000000000001",
-                items: [{ id: 4, quantity: 2 }]
+                items
             })
         }
     );
@@ -194,4 +194,13 @@ test("order submission updates session activity and commits the order", async ()
     assert.equal(retry.status, 200);
     assert.equal((await retry.json()).data.duplicate, true);
     assert.equal(notifications.length, 1);
+});
+
+test("soft drinks require a listed choice and store it with the order", async () => {
+    existingOrder = null;
+    const can = { id: 27, quantity: 1 };
+    assert.equal((await postOrder([can])).status, 400);
+    assert.equal((await postOrder([{ ...can, drink: "Tea" }])).status, 400);
+    assert.equal((await postOrder([{ ...can, drink: "Sprite" }])).status, 201);
+    assert.deepEqual(JSON.parse(orderItemValues[4]), { drink: "Sprite" });
 });

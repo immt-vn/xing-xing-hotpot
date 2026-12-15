@@ -1845,6 +1845,8 @@ async function loadStaffSoupNames() {
 
 function formatStaffCustomization(item) {
 
+    if (item.customization?.drink) return item.customization.drink;
+
     const soups = item.customization?.soups;
 
     if (!Array.isArray(soups)) {
@@ -2014,7 +2016,7 @@ function createStaffOrderCard(order) {
 
                         <small>
 
-                            Soup Bases:
+                            ${item.customization?.drink ? "Drink" : "Soup Bases"}:
                             ${escapeHTML(customization)}
 
                         </small>

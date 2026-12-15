@@ -146,6 +146,8 @@ function getCustomizationText(item) {
 
     }
 
+    if (customization?.drink) return "Drink: " + customization.drink;
+
     if (
         !customization ||
         !Array.isArray(customization.soups)

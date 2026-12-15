@@ -283,7 +283,7 @@ foodGrid.addEventListener("click", event => {
     if (button.dataset.action === "add") {
         const food = menuItems.find(item => item.id === id);
 
-        if (food && food.requiresSoupSelection) {
+        if (food && (food.requiresSoupSelection || food.drinkOptions)) {
             openFoodDetails(id);
         } else {
             addToCart(id);
@@ -333,6 +333,19 @@ function openFoodDetails(id) {
         </span>
 
         <p>${escapeHTML(food.description)}</p>
+
+        ${food.drinkOptions ? `
+            <fieldset class="soup-selection">
+                <legend>Choose your soft drink</legend>
+                <label for="drink-choice">Drink</label>
+                <select id="drink-choice" required>
+                    <option value="">Select a drink</option>
+                    ${food.drinkOptions.map(drink =>
+                        `<option>${escapeHTML(drink)}</option>`
+                    ).join("")}
+                </select>
+            </fieldset>
+        ` : ""}
 
         ${food.requiresSoupSelection ? `
             <fieldset class="soup-selection">
@@ -453,6 +466,12 @@ function openFoodDetails(id) {
         .addEventListener("click", () => {
 
             let options = {};
+
+            if (food.drinkOptions) {
+                const choice = document.getElementById("drink-choice");
+                if (!choice.reportValidity()) return;
+                options.drink = choice.value;
+            }
 
             if (food.requiresSoupSelection) {
                 const soupOne =
