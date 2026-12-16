@@ -36,7 +36,7 @@
         return text
             .replace(/^Table (\d+)(?=$| — )/, "Bàn $1")
             .replace(/^Bàn (\d+) — Your table$/, "Bàn $1 — Bàn của bạn")
-            .replace(/^Bàn (\d+) — Occupied$/, "Bàn $1 — Có khách")
+            .replace(/^Bàn (\d+) — Join table$/, "Bàn $1 — Tham gia bàn")
             .replace(/^(\d+) dishes$/, "$1 món")
             .replace(/^(\d+) submitted order\(s\)$/, "$1 đơn đã gửi")
             .replace(/^Welcome to Table (\d+)/, "Chào mừng đến bàn $1")

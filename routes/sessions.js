@@ -142,8 +142,63 @@ router.get("/tables", async (req, res) => {
 
 });
 
+async function createSession(connection, tableId, codeId) {
+    // Generate secure dining session token
+
+    const token = crypto
+        .randomBytes(32)
+        .toString("hex");
+
+
+    // Create the dining session
+
+    const [result] =
+        await connection.execute(`
+            INSERT INTO dining_sessions (
+                table_id,
+                token,
+                status,
+                expires_at,
+                last_activity_at
+            )
+
+            VALUES (
+                ?,
+                ?,
+                'active',
+                TIMESTAMPADD(
+                    HOUR,
+                    ?,
+                    NOW()
+                ),
+                NOW()
+            )
+
+        `, [
+
+            tableId,
+
+            token,
+
+            SESSION_HOURS
+
+        ]);
+
+
+    // Bind the code to this visit
+
+    await connection.execute(`
+        UPDATE table_access_codes
+        SET used_at = NOW(), failed_attempts = 0
+        WHERE id = ?
+    `, [codeId]);
+
+
+    return { id: result.insertId, token };
+}
+
 // ========================================
-// 4. CREATE SECURE DINING SESSION
+// 4. CREATE OR JOIN SECURE DINING SESSION
 // POST /api/sessions/join
 // ========================================
 
@@ -256,23 +311,17 @@ router.post("/join", async (req, res) => {
 
         const table = tables[0];
 
-        // Check whether table is occupied
+        // Serialize joins with checkout and concurrent first arrivals.
+        const [activeSessions] = await connection.execute(`
+            SELECT id, token, expires_at > NOW() AS is_valid
+            FROM dining_sessions
+            WHERE table_id = ? AND status = 'active'
+            FOR UPDATE
+        `, [table.id]);
+        const activeSession = activeSessions[0];
 
-        const [activeSessions] =
-            await connection.execute(`
-                SELECT id
-                FROM dining_sessions
-                WHERE table_id = ?
-                    AND status = 'active'
-            `, [table.id]);
-
-        if (activeSessions.length > 0) {
-
-            throw apiError(
-                409,
-                "This table already has an active dining session."
-            );
-
+        if (activeSession && Number(activeSession.is_valid) !== 1) {
+            throw apiError(409, "This dining session has expired. Please contact staff.");
         }
 
         // Retrieve temporary access code
@@ -302,21 +351,21 @@ router.post("/join", async (req, res) => {
         const codeRecord = codes[0];
 
 
-        // Check whether code has already been used
+        // A used code can only join the ongoing visit, never start another.
 
-        if (codeRecord.used_at !== null) {
+        if ((codeRecord.used_at !== null) !== Boolean(activeSession)) {
 
             throw apiError(
                 403,
-                "This access code has already been used."
+                "Please ask staff for a valid table access code."
             );
 
         }
 
 
-        // Check code expiration
+        // The initial code deadline applies only to opening the table.
 
-        if (Number(codeRecord.is_valid) !== 1) {
+        if (!activeSession && Number(codeRecord.is_valid) !== 1) {
 
             throw apiError(
                 403,
@@ -397,58 +446,10 @@ router.post("/join", async (req, res) => {
         }
 
 
-        // Generate secure dining session token
+        const { id: sessionId, token } = activeSession ||
+            await createSession(connection, table.id, codeRecord.id);
 
-        const token = crypto
-            .randomBytes(32)
-            .toString("hex");
-
-
-        // Create the dining session
-
-        const [result] =
-            await connection.execute(`
-                INSERT INTO dining_sessions (
-                    table_id,
-                    token,
-                    status,
-                    expires_at,
-                    last_activity_at
-                )
-
-                VALUES (
-                    ?,
-                    ?,
-                    'active',
-                    TIMESTAMPADD(
-                        HOUR,
-                        ?,
-                        NOW()
-                    ),
-                    NOW()
-                )
-
-            `, [
-
-                table.id,
-
-                token,
-
-                SESSION_HOURS
-
-            ]);
-
-
-        // Mark temporary code as consumed
-
-        await connection.execute(`
-            UPDATE table_access_codes
-            SET used_at = NOW()
-            WHERE id = ?
-        `, [codeRecord.id]);
-
-
-        // Retrieve newly created session
+        // Retrieve public session details without the token
 
         const [sessions] =
             await connection.execute(`
@@ -464,7 +465,7 @@ router.post("/join", async (req, res) => {
                 JOIN restaurant_tables rt
                     ON ds.table_id = rt.id
                 WHERE ds.id = ?
-            `, [result.insertId]);
+            `, [sessionId]);
 
 
         // Save session and code consumption together
@@ -495,7 +496,7 @@ router.post("/join", async (req, res) => {
 
         // Return session information
 
-        res.status(201).json({
+        res.status(activeSession ? 200 : 201).json({
 
             success: true,
 

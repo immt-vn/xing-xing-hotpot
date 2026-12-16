@@ -171,7 +171,7 @@ async function loadTableOptions(selectElement) {
             if (isCurrent) {
                 label += " — Your table";
             } else if (occupied) {
-                label += " — Occupied";
+                label += " — Join table";
             }
 
             const option = new Option(
@@ -179,11 +179,7 @@ async function loadTableOptions(selectElement) {
                 String(number)
             );
 
-            option.disabled =
-                (occupied && !isCurrent) ||
-                (current && !isCurrent)
-                    ? true
-                    : false;
+            option.disabled = Boolean(current && !isCurrent);
 
             option.selected = isCurrent;
 

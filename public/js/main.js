@@ -495,18 +495,6 @@ async function initializeQRTable() {
         }
 
 
-        // Table already occupied
-
-        if (option.disabled) {
-
-            throw new Error(
-                "This table is currently occupied. " +
-                "Please contact our staff."
-            );
-
-        }
-
-
         // 8. Automatically select the table
 
         qrTableNumber = tableNumber;
