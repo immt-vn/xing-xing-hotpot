@@ -634,7 +634,7 @@
    RESPONSIVE DESIGN
 ========================= */
 
-@media (max-width: 1100px) {
+@media (max-width: 1250px) {
 
     .mobile-toggle {
         display: block;
@@ -676,6 +676,10 @@
 }
 
 @media (max-width: 600px) {
+
+    .header {
+        gap: 10px;
+    }
 
     .header > .btn {
         display: none;

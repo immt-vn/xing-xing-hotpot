@@ -264,6 +264,7 @@ button:disabled {
 }
 
 .staff-header {
+    flex-wrap: wrap;
     position: sticky;
     top: 0;
     z-index: 10;
@@ -281,6 +282,7 @@ button:disabled {
 
 .header-left,
 .header-actions {
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     gap: 18px;

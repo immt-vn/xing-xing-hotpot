@@ -4,10 +4,25 @@
     picker.id = "xing-language";
     picker.translate = false;
     picker.setAttribute("aria-label", "Language / Ngôn ngữ");
-    picker.add(new Option("English", "en"));
-    picker.add(new Option("Tiếng Việt", "vi"));
-    picker.style.cssText = "position:fixed;bottom:12px;left:12px;z-index:9999;width:auto;height:auto;background:#351414;color:#ffedcc;border:1px solid #bc955c;border-radius:18px;padding:7px 10px;font:14px system-ui;cursor:pointer";
-    if (window === window.top) document.body.append(picker);
+    picker.add(new Option("EN", "en"));
+    picker.add(new Option("VI", "vi"));
+    picker.title = "English / Tiếng Việt";
+    picker.style.cssText = "flex:none;width:auto;height:36px;background:#191a20;color:#edce96;border:1px solid #bc955c;border-radius:6px;padding:0 8px;font:600 13px system-ui;cursor:pointer";
+
+    if (window === window.top) {
+        const actions = document.querySelector(".menu-header-actions, .orders-header-actions, .staff-header .header-actions");
+        const header = document.querySelector("header");
+        if (actions) actions.prepend(picker);
+        else if (header) header.insertBefore(picker, header.querySelector("#mobile-toggle, .payment-back"));
+        else if (document.querySelector(".login-content")) {
+            document.querySelector(".login-content").prepend(picker);
+            picker.style.cssFloat = "right";
+        } else {
+            // The standalone guide has an absolutely positioned title bar.
+            document.querySelector(".xx-stage")?.append(picker);
+            picker.style.cssText += "position:absolute;top:48px;right:3vw;z-index:5;";
+        }
+    }
 
     const originals = new WeakMap();
     const attributes = ["placeholder", "aria-label", "title", "alt"];
