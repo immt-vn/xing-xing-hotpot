@@ -400,7 +400,9 @@ async function loadReservations() {
             ];
 
             for (const value of values) {
-                row.insertCell().textContent = value;
+                const cell = row.insertCell();
+                if (row.cells.length === 3) cell.translate = false;
+                cell.textContent = value;
             }
 
             const actions = row.insertCell();
@@ -2619,7 +2621,7 @@ function createStaffRequestCard(request) {
 
                 ${request.note ? `
 
-                    <p class="staff-customer-note">
+                    <p class="staff-customer-note" translate="no">
 
                         ${escapeHTML(request.note)}
 

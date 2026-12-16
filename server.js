@@ -92,6 +92,16 @@ const assistanceLimiter = createRateLimiter(
 );
 // Apply rate limiters
 app.use("/api", generalApiLimiter);
+
+const vietnamese = require("./locales/vi.json");
+const english = Object.fromEntries(Object.keys(vietnamese).map(key => [key, key]));
+app.get("/api/translations/:language", (req, res) => {
+    const { language } = req.params;
+    if (language !== "vi" && language !== "en") {
+        return res.status(404).json({ message: "Unsupported language" });
+    }
+    res.set("Content-Language", language).json(language === "vi" ? vietnamese : english);
+});
 app.use("/api/staff/auth/login", staffLoginLimiter);
 app.use("/api/sessions/join", tableJoinLimiter);
 app.post("/api/requests", assistanceLimiter);

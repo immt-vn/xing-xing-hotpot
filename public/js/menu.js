@@ -148,6 +148,8 @@ function getFilteredMenu() {
 
         // Search filter
         const matchesSearch =
+            window.xingTranslate?.(food.name).toLowerCase().includes(searchTerm) ||
+            window.xingTranslate?.(food.description).toLowerCase().includes(searchTerm) ||
             food.name.toLowerCase()
                 .includes(searchTerm) ||
             food.chineseName.includes(searchTerm) ||
